@@ -120,6 +120,7 @@ class Controller extends ApiController
                 'is_closed' => $isClosed ? 1 : 0,
                 'is_agent' => $isAgent ? 1 : 0,
                 'can_manage' => $canManage ? 1 : 0,
+                'can_claim' => $isAgent && !$isClosed && (int) $index->agent_id === 0 ? 1 : 0,
                 'can_write_article' => $isAgent && $isClosed && \Knowledge\Article\Model::ready() ? 1 : 0,
                 'can_edit' => $isAgent || (!$isClosed && $isOwner && !Model::hasReply($index->id, $index->status_id)) ? 1 : 0,
                 'accept' => '.'.implode(',.', self::$cfg->helpdesk_img_typies),
