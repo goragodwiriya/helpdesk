@@ -1,7 +1,7 @@
 <?php
 /* config.php */
 return [
-    'version' => '7.0.11',
+    'version' => '7.0.12',
     'web_title' => 'Now.js',
     'web_description' => 'Admin Framework by Now.js',
     'timezone' => 'Asia/Bangkok',

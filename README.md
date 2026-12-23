@@ -9,7 +9,7 @@
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![PHP](https://img.shields.io/badge/PHP-%3E%3D7.4-777bb4.svg)
-![Version](https://img.shields.io/badge/version-7.0.11-green.svg)
+![Version](https://img.shields.io/badge/version-7.0.12-green.svg)
 
 ## ฟีเจอร์
 

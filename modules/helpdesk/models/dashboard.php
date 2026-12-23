@@ -123,14 +123,17 @@ class Model extends \Kotchasan\Model
      * [['name' => ชื่อชุดข้อมูล, 'data' => [['label' => .., 'value' => ..], ..]], ..]
      * รูปแบบ {labels, datasets} แบบ Chart.js ใช้กับ GraphComponent ไม่ได้
      *
-     * @param int $months
+     * @param int      $months
+     * @param int|null $now    เวลาอ้างอิง (timestamp) null คือเวลาปัจจุบัน
      *
      * @return array
      */
-    public static function monthly($months = 12)
+    public static function monthly($months = 12, $now = null)
     {
         $months = max(1, min(24, (int) $months));
-        $begin = date('Y-m-01', strtotime('-'.($months - 1).' month'));
+        // นับถอยหลังจากวันที่ 1 ถ้านับจากวันที่ 29-31 เดือนที่สั้นกว่าจะถูกปัดไปเป็นเดือนถัดไป
+        $first = date('Y-m-01', $now === null ? time() : $now);
+        $begin = date('Y-m-01', strtotime($first.' -'.($months - 1).' month'));
         $rows = static::createQuery()
             ->select(Sql::DATE_FORMAT('created_at', '%Y-%m', 'ym'), Sql::COUNT('id', 'count'))
             ->from('helpdesk')
@@ -144,7 +147,7 @@ class Model extends \Kotchasan\Model
         }
         $points = [];
         for ($i = $months - 1; $i >= 0; $i--) {
-            $time = strtotime('-'.$i.' month');
+            $time = strtotime($first.' -'.$i.' month');
             $key = date('Y-m', $time);
             $points[] = [
                 'label' => \Kotchasan\Language::get('MONTH_SHORT', null, (int) date('n', $time)).' '.date('y', $time),
