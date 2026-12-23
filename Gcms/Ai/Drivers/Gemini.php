@@ -122,10 +122,9 @@ class Gemini extends \Gcms\Ai\Driver
         }
 
         return [
-            // API key is appended as a query parameter; no Authorization header required
-            'url' => $this->apiUrl.'/'.$model.':generateContent?key='.$this->apiKey,
+            'url' => $this->apiUrl.'/'.$model.':generateContent',
             'payload' => $payload,
-            'headers' => [],
+            'headers' => $this->keyHeader(),
             'model' => $model
         ];
     }
@@ -157,6 +156,16 @@ class Gemini extends \Gcms\Ai\Driver
         $r->finishReason = ($raw['candidates'][0]['finishReason'] ?? 'STOP') === 'MAX_TOKENS' ? 'length' : 'stop';
 
         return $r;
+    }
+
+    /**
+     * The API key travels in a header, so it never ends up in a URL that a proxy or an error page repeats.
+     *
+     * @return array
+     */
+    protected function keyHeader()
+    {
+        return ['x-goog-api-key' => $this->apiKey];
     }
 
     /**
@@ -203,7 +212,7 @@ class Gemini extends \Gcms\Ai\Driver
             $payload['systemInstruction'] = ['parts' => [['text' => $systemText]]];
         }
 
-        $url = $this->apiUrl.'/'.$model.':streamGenerateContent?alt=sse&key='.$this->apiKey;
+        $url = $this->apiUrl.'/'.$model.':streamGenerateContent?alt=sse';
 
         $content = '';
         $modelSeen = $model;
@@ -211,7 +220,7 @@ class Gemini extends \Gcms\Ai\Driver
         $outputTokens = 0;
         $finishReason = 'stop';
 
-        $result = $this->streamSse($url, $payload, [], function ($data) use (&$content, &$modelSeen, &$inputTokens, &$outputTokens, &$finishReason, $onDelta) {
+        $result = $this->streamSse($url, $payload, $this->keyHeader(), function ($data) use (&$content, &$modelSeen, &$inputTokens, &$outputTokens, &$finishReason, $onDelta) {
             $json = json_decode($data, true);
             if (!is_array($json)) {
                 return;
@@ -293,8 +302,8 @@ class Gemini extends \Gcms\Ai\Driver
             ]
         ];
 
-        $url = $this->apiUrl.'/'.$model.':generateContent?key='.$this->apiKey;
-        $raw = $this->post($url, $payload, []);
+        $url = $this->apiUrl.'/'.$model.':generateContent';
+        $raw = $this->post($url, $payload, $this->keyHeader());
 
         if (isset($raw['error'])) {
             $errMsg = is_array($raw['error']) ? ($raw['error']['message'] ?? json_encode($raw['error'])) : (string) $raw['error'];

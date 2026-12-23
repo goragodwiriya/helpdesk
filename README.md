@@ -9,7 +9,7 @@
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![PHP](https://img.shields.io/badge/PHP-%3E%3D7.4-777bb4.svg)
-![Version](https://img.shields.io/badge/version-7.0.7-green.svg)
+![Version](https://img.shields.io/badge/version-7.0.8-green.svg)
 
 ## ฟีเจอร์
 
@@ -96,6 +96,7 @@ location ~ ^/datas/(helpdesk(-[0-9a-f]+)?|(.+/)?(cache|logs))/ { deny all; }
 | `helpdesk_mail_user` / `helpdesk_mail_agent` | ข้อความเกริ่นนำอีเมลถึงผู้แจ้ง / เจ้าหน้าที่ |
 | `helpdesk_inbox` / `helpdesk_inbox_new` | รับการตอบกลับทางอีเมล / ผู้ที่เปิด Ticket ใหม่ทางอีเมลได้ |
 | `chat_enabled` / `chat_greeting` | เปิดใช้แชต / ข้อความทักทาย |
+| `chat_ai` / `chat_ai_daily` / `chat_ai_visitor` | ให้ AI ช่วยตอบในแชต / จำนวนครั้งต่อวันรวม / ต่อผู้ถามหนึ่งคน |
 
 > `settings/config.php` และ `settings/database.php` มีรหัสลับของระบบ **ห้าม commit ขึ้น repository สาธารณะ**
 > ตรวจ `.gitignore` ให้แน่ใจก่อนเผยแพร่ fork ของคุณ

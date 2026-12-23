@@ -62,7 +62,7 @@ class Controller extends ApiController
                     'chat_ready' => \Chat\Room\Model::ready() ? 1 : 0,
                     'chat_enabled' => \Chat\Room\Model::enabled() ? 1 : 0,
                     'chat_greeting' => (string) self::$cfg->chat_greeting
-                ],
+                ] + self::chatAi(),
                 'options' => [
                     'helpdesk_first_status' => \Helpdesk\Category\Model::toOptions('ticketstatus', false),
                     'helpdesk_closed_status' => \Helpdesk\Category\Model::toOptions('ticketstatus', false),
@@ -135,6 +135,11 @@ class Controller extends ApiController
                 $config->chat_enabled = $request->post('chat_enabled')->toInt() === 1 ? 1 : 0;
                 $config->chat_greeting = mb_substr($request->post('chat_greeting')->textarea(), 0, 500);
             }
+            if (\Chat\Ai\Model::ready() && $request->post('chat_ai')->exists()) {
+                $config->chat_ai = $request->post('chat_ai')->toInt() === 1 ? 1 : 0;
+                $config->chat_ai_daily = max(1, min(100000, $request->post('chat_ai_daily')->toInt()));
+                $config->chat_ai_visitor = max(1, min(1000, $request->post('chat_ai_visitor')->toInt()));
+            }
 
             if (!Config::save($config, ROOT_PATH.'settings/config.php')) {
                 return $this->errorResponse(Language::replace('File %s cannot be created or is read-only.', 'settings/config.php'), 500);
@@ -188,6 +193,45 @@ class Controller extends ApiController
         } catch (\Exception $e) {
             return $this->errorResponse(self::exceptionMessage($e), $e->getCode() ?: 500, $e);
         }
+    }
+
+    /**
+     * ค่าของ AI ในแชตสำหรับหน้าตั้งค่า คีย์ไม่อยู่ในนี้
+     *
+     * @return array
+     */
+    private static function chatAi()
+    {
+        $provider = \Chat\Ai\Model::provider();
+        $usage = \Chat\Ai\Model::usage();
+        $errors = [
+            'network_error' => 'The AI service could not be reached or was too slow',
+            'timeout' => 'The AI service could not be reached or was too slow',
+            'provider_error' => 'The AI service had a problem',
+            'auth_error' => 'The AI service refused the API key',
+            'provider_quota' => 'The account at the AI service has no credit left',
+            'rate_limit' => 'The AI service received too many requests',
+            'not_found' => 'The AI service does not know this model',
+            'length' => 'The AI answer was too long or not in the expected form',
+            'format' => 'The AI answer was too long or not in the expected form'
+        ];
+
+        return [
+            'chat_ai_ready' => \Chat\Ai\Model::ready() ? 1 : 0,
+            'chat_ai' => (int) self::$cfg->chat_ai,
+            'chat_ai_daily' => (int) self::$cfg->chat_ai_daily,
+            'chat_ai_visitor' => (int) self::$cfg->chat_ai_visitor,
+            'chat_ai_provider' => $provider['ready'] === 1 ? 1 : 0,
+            'chat_ai_service' => $provider['ready'] === 1 ? $provider['text'].' ('.$provider['model'].')' : '',
+            'chat_ai_usage' => Language::replace('Used today: %1 of %2. Last 30 days: %3 times, %4 tokens read and %5 tokens written.', [
+                '%1' => number_format($usage['today']),
+                '%2' => number_format((int) self::$cfg->chat_ai_daily),
+                '%3' => number_format($usage['month']),
+                '%4' => number_format($usage['input']),
+                '%5' => number_format($usage['output'])
+            ]),
+            'chat_ai_error' => $usage['error'] === '' ? '' : Language::get($errors[$usage['error']] ?? 'The AI service had a problem')
+        ];
     }
 
     /**

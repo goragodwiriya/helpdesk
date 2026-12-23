@@ -102,6 +102,38 @@
           </span>
           <div class="comment" data-i18n>{LNG_Leave blank to use the default text}</div>
         </div>
+        <p class="message warning" data-if="chat_ready == 1 && chat_ai_ready != 1" data-i18n>{LNG_The database has not been upgraded yet, open /install/ to upgrade before using this feature}</p>
+        <div data-if="chat_ai_ready == 1">
+          <label for="set_chat_ai" data-i18n>{LNG_Let AI write the answers}</label>
+          <span class="form-control icon-support">
+            <select id="set_chat_ai" name="chat_ai" data-attr="value:chat_ai">
+              <option value="0" data-i18n>{LNG_Off}</option>
+              <option value="1" data-i18n>{LNG_On}</option>
+            </select>
+          </span>
+          <div class="comment" data-i18n>{LNG_The AI answers only from the articles that the customer may read. The question and those articles are sent to the AI service that you chose, which may charge for them. Email addresses and long numbers in the question are removed first.}</div>
+          <div class="comment" data-if="chat_ai_provider == 1"><span data-i18n>{LNG_AI service}</span>: <span data-text="chat_ai_service"></span></div>
+          <div class="message warning" data-if="chat_ai_provider != 1" data-i18n>{LNG_The AI is not ready yet. Turn it on and enter the API key in Settings, AI Settings (main administrator only). Until then the chat answers with articles.}</div>
+        </div>
+        <div class="form-group" data-if="chat_ai_ready == 1">
+          <div class="width50">
+            <label for="set_chat_ai_daily" data-i18n>{LNG_AI answers per day, everyone together}</label>
+            <span class="form-control icon-number">
+              <input type="number" id="set_chat_ai_daily" name="chat_ai_daily" min="1" max="100000" data-attr="value:chat_ai_daily">
+            </span>
+          </div>
+          <div class="width50">
+            <label for="set_chat_ai_visitor" data-i18n>{LNG_AI answers per day for one person}</label>
+            <span class="form-control icon-customer">
+              <input type="number" id="set_chat_ai_visitor" name="chat_ai_visitor" min="1" max="1000" data-attr="value:chat_ai_visitor">
+            </span>
+          </div>
+        </div>
+        <div data-if="chat_ai_ready == 1">
+          <div class="comment" data-text="chat_ai_usage"></div>
+          <div class="comment" data-i18n>{LNG_When the limit is reached or the AI does not answer, the chat goes on with articles and your staff.}</div>
+          <div class="message error" data-if="chat_ai_error != ''"><span data-i18n>{LNG_Last problem today}</span>: <span data-text="chat_ai_error"></span></div>
+        </div>
       </fieldset>
       <fieldset>
         <legend class="icon-email" data-i18n>{LNG_Replies by email}</legend>

@@ -102,7 +102,11 @@ const ChatView = {
     if (message.name) {
       bubble.append(this.node('strong', 'chat-widget__name', message.name));
     }
-    bubble.append(this.text(message.text));
+    // คำตอบที่ AI เขียนเป็นข้อความล้วน ลิงก์มาจากบทความด้านล่างเท่านั้น
+    bubble.append(message.ai ? this.node('p', 'chat-widget__text', message.text) : this.text(message.text));
+    if (message.ai) {
+      bubble.append(this.node('p', 'chat-widget__ai', this.t('Written by AI from the articles below. It can be wrong, please check the article.')));
+    }
     if (message.articles?.length) {
       const cards = this.node('div', 'chat-widget__cards');
       message.articles.forEach((item) => cards.append(this.card(item)));
@@ -285,6 +289,7 @@ const ChatWidget = {
               </svg>
             </button>
           </div>
+          <p class="chat-widget__note" hidden>${t('AI may answer you here. Do not type passwords or card numbers.')}</p>
         </form>
       </section>`;
     document.body.append(this.root);
@@ -378,6 +383,8 @@ const ChatWidget = {
     });
     this.find('input').placeholder = ChatView.t(withStaff ? 'Type your message to our staff' : 'Type your question');
 
+    this.find('note').hidden = this.state.ai !== 1 || withStaff;
+
     const box = this.find('messages');
     const items = [ChatView.message({sender: ChatView.SYSTEM, text: this.state.greeting}, ChatView.CUSTOMER)];
     this.messages.forEach((message, index) => {
@@ -399,7 +406,8 @@ const ChatWidget = {
       items.push(item);
     }
     box.replaceChildren(...items);
-    box.scrollTop = box.scrollHeight;
+    // คำตอบที่ยาวกว่ากล่องเริ่มอ่านจากบรรทัดแรก
+    box.scrollTop = items[items.length - 1].getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 12;
   },
 
   hasQuestion() {
