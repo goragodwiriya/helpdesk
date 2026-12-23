@@ -134,6 +134,23 @@ foreach (im_rows() as $row) {
 }
 ok('deleting the articles deletes pictures and videos', $media() - $before, 0);
 
+echo "--- หน่วยความจำ ---\n";
+// เคยจองหน่วยความจำเท่าเพดานทุกไฟล์ (บทความละ 1 MB รูปละ 50 MB) ชุด 61 เรื่องจึงเกิน memory_limit 128M
+$many = [];
+$manyFiles = ['images/a.png' => im_picture(100), 'videos/a.mp4' => $video];
+for ($i = 1; $i <= 80; $i++) {
+    $many[] = ['key' => 'm'.$i, 'topic' => 'เรื่องที่ '.$i, 'category' => 'แก้ปัญหา', 'file' => 'articles/m'.$i.'.html'];
+    $manyFiles['articles/m'.$i.'.html'] = '<p>เรื่องที่ '.$i.' <img src="images/a.png"></p><video src="videos/a.mp4"></video>';
+}
+$zip3 = im_zip($manyFiles, im_manifest($many));
+memory_reset_peak_usage();
+$start = memory_get_usage();
+$result = Import::run($zip3, Article::DRAFT, 1);
+ok('80 articles with a picture and a video use little memory', [$counts($result), memory_get_peak_usage() - $start < 16777216], [[80, 0, 0, 0, 0], true]);
+foreach (im_rows() as $row) {
+    Article::remove($row->id);
+}
+
 echo "--- ไฟล์ที่ไม่รับ ---\n";
 $plain = tempnam(sys_get_temp_dir(), 'imp');
 file_put_contents($plain, 'not a zip');
@@ -170,5 +187,5 @@ ok('import: unknown status', isset($post(3, ['status' => 7], $zip)['errors']['st
 $cfg->knowledge_ready = 1;
 ok('before the upgrade: refused', [Import::ready(), $post(3, [], $zip)['success']], [false, false]);
 
-array_map('unlink', [$zip, $zip2, $plain]);
+array_map('unlink', [$zip, $zip2, $zip3, $plain]);
 summary();

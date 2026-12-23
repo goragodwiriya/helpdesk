@@ -336,10 +336,12 @@ class Model extends \Kotchasan\KBase
         if (!$stat || $stat['size'] > $limit) {
             return null;
         }
-        // ขนาดใน stat มาจากหัวไฟล์ซึ่งปลอมได้ จึงกำหนดความยาวที่อ่านด้วย
-        $data = $zip->getFromName($name, $limit + 1);
+        // ขนาดใน stat มาจากหัวไฟล์ซึ่งปลอมได้ จึงอ่านไม่เกินขนาดนั้นบวกหนึ่งไบต์ ยาวกว่าแปลว่าหัวไฟล์โกหก
+        // ห้ามส่งเพดาน ($limit) เป็นความยาว ZipArchive จองหน่วยความจำเท่าความยาวที่ขอทั้งก้อนและไม่คืน
+        // บทความ 61 เรื่องจึงกินไปเรื่องละ 1 MB รูปละ 50 MB จนเกิน memory_limit
+        $data = $zip->getFromName($name, $stat['size'] + 1);
 
-        return $data === false || strlen($data) > $limit ? null : $data;
+        return $data === false || strlen($data) > $stat['size'] ? null : $data;
     }
 
     /**
