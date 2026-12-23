@@ -28,7 +28,8 @@ class Model extends \Kotchasan\Model
     protected static $typies = [
         'ticketstatus' => '{LNG_Status}',
         'ticketpriority' => '{LNG_Priority}',
-        'category' => '{LNG_Category}'
+        'category' => '{LNG_Category}',
+        'knowledge' => '{LNG_Knowledge base category}'
     ];
 
     /**
@@ -168,7 +169,7 @@ class Model extends \Kotchasan\Model
     {
         return [
             'topic' => [['label' => \Kotchasan\Language::trans(self::typeLabel($type))]],
-            'color' => $type === 'category' ? [] : [['key' => 'color']]
+            'color' => in_array($type, ['category', 'knowledge'], true) ? [] : [['key' => 'color']]
         ];
     }
 

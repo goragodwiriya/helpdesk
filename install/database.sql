@@ -36,4 +36,7 @@ INSERT INTO `{prefix}_category` (`type`, `category_id`, `language`, `topic`, `co
 ('ticketpriority', '4', '', 'Highly', '#B71C1C', 1),
 ('category', '1', '', 'ทั่วไป', NULL, 1),
 ('category', '2', '', 'การติดตั้ง', NULL, 1),
-('category', '3', '', 'เกี่ยวกับ คชสาร', NULL, 1);
+('category', '3', '', 'เกี่ยวกับ คชสาร', NULL, 1),
+('knowledge', '1', '', 'ทั่วไป', NULL, 1),
+('knowledge', '2', '', 'วิธีใช้งาน', NULL, 1),
+('knowledge', '3', '', 'แก้ปัญหา', NULL, 1);

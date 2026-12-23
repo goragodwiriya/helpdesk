@@ -625,4 +625,10 @@ class Config extends \Kotchasan\Config
      * @var string
      */
     public $helpdesk_inbox_folder = 'INBOX';
+    /**
+     * ฐานข้อมูลมีตารางของคลังความรู้แล้ว (null = ยังไม่ได้ปรับรุ่น)
+     *
+     * @var int|null
+     */
+    public $knowledge_ready = null;
 }
