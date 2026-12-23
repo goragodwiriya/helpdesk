@@ -96,7 +96,9 @@ if (ensureTable($db, $prefix, $table_helpdesk)) {
         ['status', 'tinyint(2)', false, null, 'detail'],
         ['due_date', 'date', true, null, 'status'],
         ['created_at', 'datetime', false, null, 'due_date'],
-        ['updated_at', 'datetime', true, null, 'created_at']
+        ['updated_at', 'datetime', true, null, 'created_at'],
+        ['guest_name', 'varchar(100)', false, '', 'updated_at'],
+        ['guest_email', 'varchar(190)', false, '', 'guest_name']
     ];
     foreach ($helpdesk_columns as $_col) {
         if (ensureColumn($db, $table_helpdesk, $_col[0], $_col[1], $_col[2], $_col[3], $_col[4])) {
@@ -226,6 +228,13 @@ foreach ($helpdesk_seed as $_type => $_rows) {
 }
 
 // =========================================================
+// helpdesk_mail: อีเมลที่ระบบอ่านแล้ว
+// =========================================================
+if (ensureTable($db, $prefix, $prefix.'_helpdesk_mail')) {
+    $content[] = '<li class="correct">helpdesk_mail: สร้างตารางใหม่</li>';
+}
+
+// =========================================================
 // helpdesk: ค่ากำหนดของโมดูล
 // =========================================================
 $helpdesk_defaults = [
@@ -238,7 +247,16 @@ $helpdesk_defaults = [
     'helpdesk_reopened_status' => 6,
     'helpdesk_sla_days' => 0,
     'helpdesk_mail_user' => '',
-    'helpdesk_mail_agent' => ''
+    'helpdesk_mail_agent' => '',
+    'helpdesk_inbox' => 0,
+    'helpdesk_inbox_new' => 0,
+    'helpdesk_inbox_address' => '',
+    'helpdesk_inbox_host' => '',
+    'helpdesk_inbox_port' => 993,
+    'helpdesk_inbox_security' => 'ssl',
+    'helpdesk_inbox_username' => '',
+    'helpdesk_inbox_password' => '',
+    'helpdesk_inbox_folder' => 'INBOX'
 ];
 foreach ($helpdesk_defaults as $_key => $_value) {
     if (!isset($config[$_key])) {

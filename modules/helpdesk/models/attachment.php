@@ -213,6 +213,74 @@ class Model extends \Kotchasan\KBase
     }
 
     /**
+     * บันทึกไฟล์ที่ไม่ได้มาจากฟอร์ม (ไฟล์แนบของอีเมล) ใช้ชนิดและขนาดรูปเดียวกับการแนบในหน้าเว็บ
+     *
+     * @param int $status_id
+     * @param string $name ชื่อไฟล์เดิม ใช้เฉพาะนามสกุล
+     * @param string $data
+     *
+     * @return bool
+     */
+    public static function store($status_id, $name, $data)
+    {
+        $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        if (!in_array($ext, array_map('strtolower', self::$cfg->helpdesk_img_typies), true)) {
+            return false;
+        }
+        $isImage = in_array($ext, ['gif', 'jpeg', 'jpg', 'png', 'webp'], true);
+        if ($isImage) {
+            // รูปที่คลายออกมาใหญ่ผิดปกติทำให้หน่วยความจำหมด
+            $info = @getimagesizefromstring($data);
+            if (!$info || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > 50000000) {
+                return false;
+            }
+        }
+        $dir = self::dir($status_id);
+        if (!File::makeDirectory(dirname($dir).'/') || !File::makeDirectory($dir)) {
+            return false;
+        }
+        $output = $isImage && self::$cfg->helpdesk_w > 0 ? self::$cfg->stored_img_type : '.'.$ext;
+        $time = time();
+        while (file_exists($dir.$time.$output)) {
+            $time++;
+        }
+        if ($output === '.'.$ext && !$isImage) {
+            return file_put_contents($dir.$time.$output, $data) === strlen($data);
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'hd');
+        if ($tmp === false) {
+            return false;
+        }
+        try {
+            if (file_put_contents($tmp, $data) !== strlen($data)) {
+                return false;
+            }
+            $file = new \Kotchasan\Http\UploadedFile($tmp, strlen($data), UPLOAD_ERR_OK, 'file.'.$ext);
+
+            return (bool) $file->resizeImage(self::$cfg->helpdesk_img_typies, $dir, $time.$output, (int) self::$cfg->helpdesk_w);
+        } catch (\Exception $e) {
+            return false;
+        } finally {
+            @unlink($tmp);
+        }
+    }
+
+    /**
+     * path ของไฟล์แนบทั้งหมดของข้อความ
+     *
+     * @param int $status_id
+     *
+     * @return array
+     */
+    public static function paths($status_id)
+    {
+        $files = [];
+        File::listFiles(self::dir($status_id), $files);
+
+        return $files;
+    }
+
+    /**
      * path ของไฟล์จากลิงก์ที่ files() ออกให้ ต้องเป็นไฟล์ของข้อความนี้เท่านั้น
      *
      * @param int $status_id

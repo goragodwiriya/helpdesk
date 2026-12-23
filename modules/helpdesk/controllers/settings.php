@@ -18,6 +18,7 @@ use Kotchasan\Language;
 /**
  * GET  api/helpdesk/settings/get   อ่านค่ากำหนดของโมดูล
  * POST api/helpdesk/settings/save  บันทึกค่ากำหนด
+ * POST api/helpdesk/settings/testinbox  ลองเชื่อมต่อกล่องเมล
  *
  * @author Goragod Wiriya <admin@goragod.com>
  *
@@ -57,7 +58,7 @@ class Controller extends ApiController
                     'helpdesk_mail_user' => (string) self::$cfg->helpdesk_mail_user,
                     'helpdesk_mail_agent' => (string) self::$cfg->helpdesk_mail_agent,
                     'file_types' => implode(', ', self::$cfg->helpdesk_img_typies)
-                ],
+                ] + self::inbox(),
                 'options' => [
                     'helpdesk_first_status' => \Helpdesk\Category\Model::toOptions('ticketstatus', false),
                     'helpdesk_closed_status' => \Helpdesk\Category\Model::toOptions('ticketstatus', false),
@@ -107,11 +108,14 @@ class Controller extends ApiController
             if (empty($errors) && $first === $closed) {
                 $errors['helpdesk_closed_status'] = Language::get('The initial status and the closing status must not be the same');
             }
+            $config = Config::load(ROOT_PATH.'settings/config.php');
+            if (\Helpdesk\Inbound\Model::ready() && $request->post('helpdesk_inbox_host')->exists()) {
+                $errors += self::saveInbox($request, $config);
+            }
             if (!empty($errors)) {
                 return $this->formErrorResponse($errors, 400);
             }
 
-            $config = Config::load(ROOT_PATH.'settings/config.php');
             $config->helpdesk_first_status = $first;
             $config->helpdesk_closed_status = $closed;
             // ของเดิมมีช่องนี้ในฟอร์มแต่ลืมบันทึก
@@ -133,5 +137,145 @@ class Controller extends ApiController
         } catch (\Exception $e) {
             return $this->errorResponse(self::exceptionMessage($e), $e->getCode() ?: 500, $e);
         }
+    }
+
+    /**
+     * POST api/helpdesk/settings/testinbox ลองเชื่อมต่อกล่องเมลด้วยค่าที่บันทึกไว้
+     *
+     * @param Request $request
+     *
+     * @return \Kotchasan\Http\Response
+     */
+    public function testinbox(Request $request)
+    {
+        try {
+            ApiController::validateMethod($request, 'POST');
+            $this->validateCsrfToken($request);
+
+            $login = $this->authenticateRequest($request);
+            if (!$login) {
+                return $this->redirectResponse('/login', 'Unauthorized', 401);
+            }
+            if (!ApiController::canModify($login, ['can_config'])) {
+                return $this->errorResponse('Permission required', 403);
+            }
+            if ((string) self::$cfg->helpdesk_inbox_host === '' || (string) self::$cfg->helpdesk_inbox_password === '') {
+                return $this->errorResponse('Please fill in the mailbox settings and save first', 400);
+            }
+            list($error, $count) = \Helpdesk\Imap\Model::test();
+            if ($error !== '') {
+                return $this->errorResponse($error, 400);
+            }
+
+            return $this->successResponse([
+                'actions' => [
+                    [
+                        'type' => 'notification',
+                        'level' => 'success',
+                        'message' => Language::replace('Connected to the mailbox, %s message(s) in the folder', $count)
+                    ]
+                ]
+            ], 'Connected successfully');
+        } catch (\Exception $e) {
+            return $this->errorResponse(self::exceptionMessage($e), $e->getCode() ?: 500, $e);
+        }
+    }
+
+    /**
+     * ค่าของกล่องเมลสำหรับหน้าตั้งค่า ไม่มีรหัสผ่าน มีเพียงบอกว่าตั้งไว้แล้วหรือยัง
+     *
+     * @return array
+     */
+    private static function inbox()
+    {
+        $file = \Helpdesk\Inbound\Model::lockFile();
+        $lastRun = is_file($file) ? (int) filemtime($file) : 0;
+        $cron = ROOT_PATH.'modules/helpdesk/cron.php';
+        $hasPassword = (string) self::$cfg->helpdesk_inbox_password !== '';
+
+        return [
+            'inbox_ready' => \Helpdesk\Inbound\Model::ready() ? 1 : 0,
+            'helpdesk_inbox' => empty(self::$cfg->helpdesk_inbox) ? 0 : 1,
+            'helpdesk_inbox_new' => (int) self::$cfg->helpdesk_inbox_new,
+            'helpdesk_inbox_address' => (string) self::$cfg->helpdesk_inbox_address,
+            'helpdesk_inbox_host' => (string) self::$cfg->helpdesk_inbox_host,
+            'helpdesk_inbox_port' => (int) self::$cfg->helpdesk_inbox_port,
+            'helpdesk_inbox_security' => (string) self::$cfg->helpdesk_inbox_security,
+            'helpdesk_inbox_username' => (string) self::$cfg->helpdesk_inbox_username,
+            'helpdesk_inbox_password_placeholder' => $hasPassword ? '••••••••' : '',
+            'helpdesk_inbox_folder' => (string) self::$cfg->helpdesk_inbox_folder,
+            'inbox_cron' => '*/5 * * * * php '.(preg_match('#^[A-Za-z0-9_./-]+$#', $cron) ? $cron : escapeshellarg($cron)),
+            'inbox_last_run' => $lastRun > 0 ? date('Y-m-d H:i:s', $lastRun) : '',
+            'inbox_error' => $lastRun > 0 ? (string) file_get_contents($file, false, null, 0, 500) : '',
+            'inbox_mails' => \Helpdesk\Inbound\Model::recent()
+        ];
+    }
+
+    /**
+     * ตรวจและใส่ค่าของกล่องเมลลงใน $config
+     *
+     * @param Request $request
+     * @param object $config
+     *
+     * @return array ข้อผิดพลาด
+     */
+    private static function saveInbox(Request $request, $config)
+    {
+        $errors = [];
+        $enabled = $request->post('helpdesk_inbox')->toInt() === 1;
+        $host = strtolower(trim($request->post('helpdesk_inbox_host')->toString()));
+        $port = $request->post('helpdesk_inbox_port')->toInt();
+        $username = (string) preg_replace('/[\x00-\x1f\x7f]+/', '', trim($request->post('helpdesk_inbox_username')->toString()));
+        $address = trim($request->post('helpdesk_inbox_address')->toString());
+        $password = \Kotchasan\Text::password($request->post('helpdesk_inbox_password')->toString());
+        $stored = (string) ($config->helpdesk_inbox_password ?? '');
+
+        if ($host !== '' && !preg_match('/^[a-z0-9.:-]+$/', $host)) {
+            $errors['helpdesk_inbox_host'] = 'Invalid data';
+        }
+        if ($address !== '' && !filter_var($address, FILTER_VALIDATE_EMAIL)) {
+            $errors['helpdesk_inbox_address'] = 'Invalid data';
+        }
+        if ($port < 1 || $port > 65535) {
+            $errors['helpdesk_inbox_port'] = 'Invalid data';
+        }
+        // รหัสผ่านที่เก็บไว้เป็นของเซิร์ฟเวอร์และผู้ใช้เดิม ห้ามส่งไปที่อื่น
+        $changed = $host !== (string) ($config->helpdesk_inbox_host ?? '')
+            || $port !== (int) ($config->helpdesk_inbox_port ?? 993)
+            || $username !== (string) ($config->helpdesk_inbox_username ?? '');
+        if ($password === '' && $stored !== '' && $changed && $host !== '') {
+            $errors['helpdesk_inbox_password'] = 'Please re-enter the password when changing the mail server';
+        }
+        if ($enabled) {
+            foreach (['helpdesk_inbox_host' => $host, 'helpdesk_inbox_username' => $username, 'helpdesk_inbox_address' => $address, 'helpdesk_inbox_password' => $password.$stored] as $key => $value) {
+                if ($value === '' && !isset($errors[$key])) {
+                    $errors[$key] = 'Please fill in';
+                }
+            }
+            if (\Gcms\Api::normalizeSiteUrl($config->web_url ?? '') === '') {
+                // งานตั้งเวลาไม่รู้ที่อยู่ของเว็บ
+                $errors['helpdesk_inbox'] = 'Please set the Website URL in the general settings first';
+            } elseif (!filter_var((string) ($config->noreply_email ?? ''), FILTER_VALIDATE_EMAIL)) {
+                $errors['helpdesk_inbox'] = 'Please set up outgoing email in the email settings first';
+            } elseif ((string) (self::$cfg->password_key ?? '') === '') {
+                $errors['helpdesk_inbox'] = 'password_key is missing in settings/config.php';
+            }
+        }
+        if (!empty($errors)) {
+            return $errors;
+        }
+
+        $config->helpdesk_inbox = $enabled ? 1 : 0;
+        $config->helpdesk_inbox_new = max(0, min(2, $request->post('helpdesk_inbox_new')->toInt()));
+        $config->helpdesk_inbox_address = $address;
+        $config->helpdesk_inbox_host = $host;
+        $config->helpdesk_inbox_port = $port;
+        $config->helpdesk_inbox_security = $request->post('helpdesk_inbox_security')->toString() === 'tls' ? 'tls' : 'ssl';
+        $config->helpdesk_inbox_username = $username;
+        $config->helpdesk_inbox_password = $host === '' ? '' : ($password === '' ? $stored : $password);
+        $folder = trim((string) preg_replace('/[\x00-\x1f\x7f]+/', '', $request->post('helpdesk_inbox_folder')->toString()));
+        $config->helpdesk_inbox_folder = $folder === '' ? 'INBOX' : $folder;
+
+        return [];
     }
 }

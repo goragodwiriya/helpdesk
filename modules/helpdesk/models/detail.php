@@ -41,7 +41,7 @@ class Model extends \Kotchasan\Model
             ->where([['helpdesk_id', $id]]);
 
         return static::createQuery()
-            ->select('R.*', 'C.name customer', 'C.status customer_status', 'C.phone customer_phone', [$first, 'status_id'])
+            ->select('R.*', \Helpdesk\Inbound\Model::customerColumn(), 'C.status customer_status', 'C.phone customer_phone', [$first, 'status_id'])
             ->from('helpdesk R')
             ->join('user C', [['C.id', 'R.customer_id']], 'LEFT')
             ->where([['R.id', $id]])
