@@ -69,6 +69,14 @@ abstract class Driver extends \Kotchasan\KBase
     protected $temperature = 0.7;
 
     /**
+     * Seconds to wait for a complete answer. Callers that keep a person waiting
+     * (the chat) pass a shorter one in $config['timeout'].
+     *
+     * @var int
+     */
+    protected $timeout = 60;
+
+    /**
      * HTTP status code of the most recent provider request (0 if none/transport error).
      * Populated by post() and streamSse() so error responses can be classified.
      *
@@ -119,6 +127,9 @@ abstract class Driver extends \Kotchasan\KBase
         }
         if (isset($config['temperature'])) {
             $this->temperature = (float) $config['temperature'];
+        }
+        if (!empty($config['timeout'])) {
+            $this->timeout = max(1, (int) $config['timeout']);
         }
     }
 
@@ -296,8 +307,8 @@ abstract class Driver extends \Kotchasan\KBase
     {
         $ch = new \Kotchasan\Curl();
         $ch->setOptions([
-            CURLOPT_TIMEOUT => 60,
-            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => $this->timeout,
+            CURLOPT_CONNECTTIMEOUT => min(10, $this->timeout),
             // Do not follow redirects — prevents a permitted host from 30x-ing
             // the request (carrying the API key) into an internal target.
             CURLOPT_FOLLOWLOCATION => false,

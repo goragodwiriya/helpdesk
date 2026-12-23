@@ -281,6 +281,7 @@ class Model extends \Kotchasan\KBase
                 'text' => (string) $row->text,
                 'articles' => isset($data['articles']) && is_array($data['articles']) ? $data['articles'] : [],
                 'handoff' => empty($data['handoff']) ? 0 : 1,
+                'ai' => empty($data['ai']) ? 0 : 1,
                 'created_at' => $row->created_at
             ];
         }

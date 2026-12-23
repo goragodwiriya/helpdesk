@@ -216,6 +216,16 @@
   background: rgba(255, 255, 255, 0.2);
   color: #fff;
 }
+.chat-widget__ai,
+.chat-widget__note {
+  margin: 0.45rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--cw-card-desc);
+}
+.chat-widget__note {
+  text-align: center;
+}
 .chat-widget__cards {
   display: grid;
   gap: 0.6rem;

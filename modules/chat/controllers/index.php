@@ -79,8 +79,14 @@ class Controller extends ApiController
             }
             Room::add($room->id, Room::CUSTOMER, $text);
             if ((int) $room->status === Room::BOT) {
-                list($answer, $data) = \Chat\Bot\Model::answer($text, $login);
-                Room::add($room->id, Room::SYSTEM, $answer, 0, $data);
+                // สมาชิกนับรายคน ผู้ที่ไม่ได้เข้าระบบนับตามที่อยู่
+                $visitor = Room::visitor($login ? 'member|'.(int) $login->id : $request->getClientIp());
+                list($answer, $data) = \Chat\Bot\Model::answer($text, $login, $visitor);
+                $now = Room::get($room->id);
+                if ($now && (int) $now->status === Room::BOT) {
+                    // ระหว่างรอคำตอบ ลูกค้าอาจขอเจ้าหน้าที่จากอีกแท็บแล้ว
+                    Room::add($room->id, Room::SYSTEM, $answer, 0, $data);
+                }
             }
 
             return $this->successResponse($this->state(Room::get($room->id), $login, $request->post('after')->toInt()), 'Saved successfully');
@@ -246,6 +252,7 @@ class Controller extends ApiController
             'enabled' => 1,
             'greeting' => \Chat\Bot\Model::greeting(),
             'is_login' => $login ? 1 : 0,
+            'ai' => \Chat\Ai\Model::enabled() ? 1 : 0,
             'room' => $room ? (int) $room->id : 0,
             'status' => $room ? (int) $room->status : Room::BOT,
             'messages' => $room ? Room::messages($room->id, $after) : []

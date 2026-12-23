@@ -159,6 +159,18 @@ class Model extends \Kotchasan\KBase
     }
 
     /**
+     * ชิ้นของคำถามที่ใช้ค้นหา
+     *
+     * @param string $query
+     *
+     * @return array
+     */
+    public static function words($query)
+    {
+        return self::grams(self::normalize(mb_substr((string) $query, 0, self::MAX_QUERY)));
+    }
+
+    /**
      * ตัดคำถามที่ปรับรูปแล้วเป็นชิ้น
      *
      * @param string $phrase

@@ -124,7 +124,7 @@ ok('desk: reply', chat_as(2, $desk, 'send', ['id' => $room, 'text' => 'ลอง
 $r = chat_guest($widget, 'get', ['after' => $before], 'GET');
 $last = end($r['data']['messages']);
 ok('customer: gets the reply', [$last['text'], $last['name'], $last['sender']], ['ลองปิดแล้วเปิดใหม่', 'Agent 2', Room::AGENT]);
-ok('customer: gets nothing else about the agent', [strpos(json_encode($r), 'agent_id'), array_diff(array_keys($r['data']), ['enabled', 'greeting', 'is_login', 'room', 'status', 'messages'])], [false, []]);
+ok('customer: gets nothing else about the agent', [strpos(json_encode($r), 'agent_id'), array_diff(array_keys($r['data']), ['enabled', 'greeting', 'is_login', 'ai', 'room', 'status', 'messages'])], [false, []]);
 ok('desk: take over when the page is up to date', [chat_as(3, $desk, 'accept', ['id' => $room, 'agent_id' => 2])['success'], (int) Room::get($room)->agent_id], [true, 3]);
 
 echo "--- เปิด Ticket ---\n";

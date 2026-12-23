@@ -467,8 +467,8 @@ class Config extends \Kotchasan\Config
      */
     public $ai_default_models = [
         'openai' => 'gpt-4o-mini',
-        'gemini' => 'gemini-2.0-flash',
-        'claude' => 'claude-haiku-3-5',
+        'gemini' => 'gemini-3-flash-preview',
+        'claude' => 'claude-haiku-5-5',
         'groq' => 'llama-3.3-70b-versatile',
         'deepseek' => 'deepseek-v4-flash',
         'openrouter' => 'openrouter/auto',
@@ -644,4 +644,23 @@ class Config extends \Kotchasan\Config
      * @var string
      */
     public $chat_greeting = '';
+    /**
+     * AI เรียบเรียงคำตอบในแชตจากคลังความรู้ ใช้ผู้ให้บริการในหน้าตั้งค่า AI
+     * 0 = ปิด, 1 = เปิด, null = ยังไม่ได้ปรับรุ่นฐานข้อมูล
+     *
+     * @var int|null
+     */
+    public $chat_ai = null;
+    /**
+     * จำนวนครั้งที่ใช้ AI ในแชตได้ต่อวัน รวมทุกคน
+     *
+     * @var int
+     */
+    public $chat_ai_daily = 200;
+    /**
+     * จำนวนครั้งที่ใช้ AI ในแชตได้ต่อวัน ต่อผู้ถามหนึ่งคน
+     *
+     * @var int
+     */
+    public $chat_ai_visitor = 20;
 }
