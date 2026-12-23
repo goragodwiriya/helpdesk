@@ -58,7 +58,11 @@ class Controller extends ApiController
                     'helpdesk_mail_user' => (string) self::$cfg->helpdesk_mail_user,
                     'helpdesk_mail_agent' => (string) self::$cfg->helpdesk_mail_agent,
                     'file_types' => implode(', ', self::$cfg->helpdesk_img_typies)
-                ] + self::inbox(),
+                ] + self::inbox() + [
+                    'chat_ready' => \Chat\Room\Model::ready() ? 1 : 0,
+                    'chat_enabled' => \Chat\Room\Model::enabled() ? 1 : 0,
+                    'chat_greeting' => (string) self::$cfg->chat_greeting
+                ],
                 'options' => [
                     'helpdesk_first_status' => \Helpdesk\Category\Model::toOptions('ticketstatus', false),
                     'helpdesk_closed_status' => \Helpdesk\Category\Model::toOptions('ticketstatus', false),
@@ -126,6 +130,11 @@ class Controller extends ApiController
             $config->helpdesk_sla_days = max(0, min(365, $request->post('helpdesk_sla_days')->toInt()));
             $config->helpdesk_mail_user = $request->post('helpdesk_mail_user')->textarea();
             $config->helpdesk_mail_agent = $request->post('helpdesk_mail_agent')->textarea();
+
+            if (\Chat\Room\Model::ready() && $request->post('chat_enabled')->exists()) {
+                $config->chat_enabled = $request->post('chat_enabled')->toInt() === 1 ? 1 : 0;
+                $config->chat_greeting = mb_substr($request->post('chat_greeting')->textarea(), 0, 500);
+            }
 
             if (!Config::save($config, ROOT_PATH.'settings/config.php')) {
                 return $this->errorResponse(Language::replace('File %s cannot be created or is read-only.', 'settings/config.php'), 500);

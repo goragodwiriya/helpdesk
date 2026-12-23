@@ -234,8 +234,8 @@ class Model extends \Kotchasan\KBase
                 break;
             }
         }
-        // ไม่เริ่มที่สระหรือวรรณยุกต์
-        while ($start > 0 && preg_match('/^[\p{M}\x{0e30}-\x{0e3a}\x{0e45}-\x{0e4e}]/u', mb_substr($text, $start, 1))) {
+        // ไม่เริ่มที่สระหรือวรรณยุกต์ และไม่ตัดหลังสระหน้า (เ แ โ ใ ไ)
+        while ($start > 0 && preg_match('/^(.[\p{M}\x{0e30}-\x{0e3a}\x{0e45}-\x{0e4e}]|[\x{0e40}-\x{0e44}])/us', mb_substr($text, $start - 1, 2))) {
             $start--;
         }
         $result = mb_substr($text, $start, 180);

@@ -1,0 +1,49 @@
+<div class="card-groups">
+  <header>
+    <div>
+      <h1 class="icon-comments" data-i18n>{LNG_Chat}</h1>
+      <p data-i18n>{LNG_Answer customers who asked for our staff}</p>
+    </div>
+  </header>
+  <div class="content-body">
+    <div class="chat-desk" data-script="initChatDesk">
+      <aside class="chat-desk__list">
+        <span class="form-control">
+          <select data-chat="view" aria-label="{LNG_Status}">
+            <option value="0" data-i18n>{LNG_Waiting and in progress}</option>
+            <option value="1" data-i18n>{LNG_Ended}</option>
+          </select>
+        </span>
+        <div class="chat-desk__rooms" data-chat="rooms"></div>
+        <p class="chat-desk__empty" data-chat="empty" hidden data-i18n>{LNG_No chats here}</p>
+      </aside>
+      <p class="chat-desk__none" data-chat="none" data-i18n>{LNG_Select a chat to read it}</p>
+      <section class="chat-desk__room-view" data-chat="room" hidden>
+        <header>
+          <button type="button" class="btn icon-arrow-left notext chat-desk__back" data-chat="back" aria-label="{LNG_Back}"></button>
+          <div class="chat-desk__who">
+            <strong data-chat="name"></strong>
+            <small data-chat="email"></small>
+          </div>
+          <div class="chat-desk__buttons">
+            <button type="button" class="btn btn-primary" data-chat="accept"></button>
+            <button type="button" class="btn icon-write" data-chat="make" data-i18n>{LNG_Create ticket}</button>
+            <a class="btn icon-support" data-chat="open" hidden data-i18n>{LNG_Open the ticket}</a>
+            <button type="button" class="btn icon-close" data-chat="close" data-i18n>{LNG_End chat}</button>
+          </div>
+        </header>
+        <form class="chat-desk__ticket" data-chat="ticket" hidden>
+          <label><span data-i18n>{LNG_Subject}</span><input type="text" name="subject" maxlength="150" required></label>
+          <label><span data-i18n>{LNG_Category}</span><select name="category"></select></label>
+          <label><span data-i18n>{LNG_Priority}</span><select name="priority"></select></label>
+          <button type="submit" class="btn btn-primary" data-i18n>{LNG_Create ticket}</button>
+        </form>
+        <div class="chat-desk__messages" data-chat="messages" aria-live="polite"></div>
+        <form class="chat-desk__reply" data-chat="reply" hidden>
+          <textarea data-chat="text" rows="2" maxlength="2000" aria-label="{LNG_Message}"></textarea>
+          <button type="submit" class="btn btn-primary" data-i18n>{LNG_Send}</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>

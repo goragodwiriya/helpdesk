@@ -631,4 +631,17 @@ class Config extends \Kotchasan\Config
      * @var int|null
      */
     public $knowledge_ready = null;
+    /**
+     * แชตในหน้าคลังความรู้และหน้า Ticket
+     * 0 = ปิด, 1 = เปิด, null = ยังไม่ได้ปรับรุ่นฐานข้อมูล (ตัวปรับรุ่นเขียน 0 ลง settings/config.php)
+     *
+     * @var int|null
+     */
+    public $chat_enabled = null;
+    /**
+     * ข้อความทักทายในแชต ว่างไว้ = ใช้ข้อความปริยายของระบบ
+     *
+     * @var string
+     */
+    public $chat_greeting = '';
 }
