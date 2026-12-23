@@ -66,7 +66,7 @@ class Controller extends ApiController
                     'can_manage' => $canManage ? 1 : 0,
                     'accept' => '.'.implode(',.', self::$cfg->helpdesk_img_typies),
                     'file_types' => implode(', ', self::$cfg->helpdesk_img_typies),
-                    'attachments' => $index->id > 0 ? self::attachments($index->status_id) : []
+                    'attachments' => $index->id > 0 ? \Helpdesk\Attachment\Model::files($index->status_id) : []
                 ],
                 'options' => [
                     'category' => \Helpdesk\Category\Model::toOptions('category'),
@@ -153,7 +153,7 @@ class Controller extends ApiController
 
             // Upload ไฟล์แนบ
             $uploadErrors = [];
-            \Download\Upload\Model::execute($uploadErrors, $request, $status_id, 'helpdesk', self::$cfg->helpdesk_img_typies, 0, self::$cfg->helpdesk_w);
+            \Helpdesk\Attachment\Model::upload($uploadErrors, $request, $status_id);
             if (!empty($uploadErrors)) {
                 return $this->formErrorResponse($uploadErrors, 400);
             }
@@ -181,7 +181,7 @@ class Controller extends ApiController
                 $msg = 'New Ticket : '.$save['ticket_no'];
 
                 // Send notify
-                $notify = \Helpdesk\Email\Model::send($helpdesk_id, $status_id, 0);
+                $notify = \Helpdesk\Email\Model::send($helpdesk_id, $status_id, 0, true);
             }
 
             // Log
@@ -228,11 +228,11 @@ class Controller extends ApiController
             }
 
             // ยอมรับเฉพาะไฟล์ที่อยู่ในโฟลเดอร์ของข้อความแรกของ Ticket นี้เท่านั้น
-            $name = basename($request->post('url')->url());
-            $file = ROOT_PATH.DATA_FOLDER.'helpdesk/'.((int) $index->status_id).'/'.$name;
-            if ($name === '' || !is_file($file)) {
+            $file = \Helpdesk\Attachment\Model::find($index->status_id, $request->post('url')->toString());
+            if ($file === null) {
                 return $this->errorResponse('No data available', 404);
             }
+            $name = basename($file);
             unlink($file);
             \Index\Log\Model::add($index->id, 'helpdesk', 'Delete', 'Remove attachment : '.$name, $login->id);
 
@@ -240,29 +240,6 @@ class Controller extends ApiController
         } catch (\Exception $e) {
             return $this->errorResponse(self::exceptionMessage($e), $e->getCode() ?: 500, $e);
         }
-    }
-
-    /**
-     * รายการไฟล์แนบของข้อความ
-     *
-     * @param int $status_id
-     *
-     * @return array
-     */
-    public static function attachments($status_id)
-    {
-        //return \Download\Index\Controller::getAttachments((int) $status_id, 'helpdesk', self::$cfg->helpdesk_img_typies);
-        $result = [];
-        foreach (\Download\Index\Controller::getAttachments((int) $status_id, 'helpdesk', self::$cfg->helpdesk_img_typies) as $file) {
-            $result[] = [
-                'url' => $file['url'],
-                'name' => $file['name'],
-                'icon' => $file['icon'],
-                'is_image' => $file['is_image']
-            ];
-        }
-
-        return $result;
     }
 
     /**

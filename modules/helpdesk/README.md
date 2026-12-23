@@ -32,8 +32,15 @@
 | `{prefix}_category` | `ticketstatus` `ticketpriority` `category` · `published` → `is_active` (base จัดการให้) |
 | `{prefix}_number` | running number ของ `ticket_no` · เดิม `last_update` → `updated_at` และตัดคอลัมน์ `key` |
 
-ไฟล์แนบยังอยู่ที่ `datas/helpdesk/<helpdesk_status.id>/` เหมือนเดิมทุกประการ
-ไฟล์เดิมจึงแสดงได้ทันทีโดยไม่ต้องย้าย
+ไฟล์แนบอยู่ที่ `datas/helpdesk-<รหัส>/<helpdesk_status.id>/` เปิดผ่าน `modules/download/download.php`
+ไฟล์ในโฟลเดอร์เดิม `datas/helpdesk/` ถูกย้ายให้เองครั้งแรกที่มีคนเข้าระบบ (ดู `models/attachment.php`)
+
+## ปุ่มในอีเมลของผู้แจ้ง
+
+อีเมลแจ้งคำตอบของเจ้าหน้าที่มีปุ่ม "แก้ได้แล้ว" (ปิดงาน) และ "ยังไม่หาย" (เปลี่ยนเป็นสถานะเปิดใหม่)
+ปุ่มเปิดหน้า `/helpdesk-answer` ซึ่งต้องกดยืนยันอีกครั้ง เปิดลิงก์อย่างเดียวไม่เปลี่ยนอะไร
+ลิงก์ใช้ได้ 14 วัน เฉพาะ Ticket และผู้แจ้งคนนั้น และเฉพาะกับคำตอบล่าสุดของเจ้าหน้าที่ (ดู `models/answer.php`)
+ที่อยู่เว็บในลิงก์มาจาก `web_url` ในหน้าตั้งค่าทั่วไป ถ้าไม่ได้ตั้งไว้ใช้ที่อยู่ที่กำลังเปิดอยู่
 
 **สิทธิ์ใช้ชื่อเดิม** `can_manage_helpdesk` และ `helpdesk_agent` ผู้ใช้เดิมไม่ต้องตั้งค่าใหม่
 

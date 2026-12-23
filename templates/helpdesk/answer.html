@@ -1,0 +1,32 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <form data-form="helpdeskAnswer" class="auth-form" novalidate action="api/helpdesk/answer/save" method="post" data-ajax-submit="true" data-load-api="api/helpdesk/answer/get"
+          data-load-query-params="true" autocomplete="off">
+      <div class="auth-body">
+        <div class="auth-header">
+          <a href="/" class="auth-logo icon-support"></a>
+          <h1 data-i18n>{LNG_Helpdesk}</h1>
+          <p data-if="ticket_no != ''"><strong data-text="'#' + ticket_no"></strong></p>
+          <p data-if="subject != ''" data-text="subject"></p>
+          <p data-text="message"></p>
+        </div>
+        <fieldset data-if="can_answer == 1">
+          <div>
+            <label for="helpdesk_answer_comment" data-i18n>Tell us more (optional)</label>
+            <span class="form-control icon-comments">
+              <textarea id="helpdesk_answer_comment" name="comment" rows="4"></textarea>
+            </span>
+          </div>
+        </fieldset>
+        <fieldset class="center" data-if="can_answer == 1">
+          <button type="submit" class="btn btn-success fullwidth large icon-valid" data-if="is_solved == 1" data-i18n>Confirm: solved</button>
+          <button type="submit" class="btn btn-warning fullwidth large icon-reply" data-if="is_solved == 0" data-i18n>Confirm: not solved yet</button>
+          <input type="hidden" name="t" data-attr="value:t">
+        </fieldset>
+        <div class="center">
+          <a href="/helpdesk" class="icon-list" data-i18n>{LNG_My tickets}</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -15,7 +15,6 @@ define('ROOT_PATH', rtrim($sandbox, '/').'/');
 include_once ROOT_PATH.'install/common.php';
 $new_config = include ROOT_PATH.'install/settings/config.php';
 $config = include ROOT_PATH.'settings/config.php';
-$new_config['version'] = '7.0.3';
 
 chdir(ROOT_PATH.'install');
 ob_start();
