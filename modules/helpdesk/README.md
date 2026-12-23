@@ -4,7 +4,7 @@
 (Kotchasan 6.x render ฝั่ง server, DataTable + View classes, 3,708 บรรทัด)
 มาเป็นโมดูล pluggable ของ Now.js — ทำงานเหมือนเดิมครบทุกฟีเจอร์ และใช้ข้อมูลเดิมได้ทันที
 
-ตรวจด้วย `php modules/helpdesk/tests/run.php` — 369 assertion แบบ end-to-end
+ตรวจด้วย `php modules/helpdesk/tests/run.php` — 437 assertion แบบ end-to-end
 ชุดทดสอบสร้างฐานข้อมูลของตัวเองจากสคีมาและข้อมูลของระบบเดิม รัน `install/upgrade2.php` ของจริง
 แล้วจึงเรียก Controller ทั้งหมด จบแล้วลบฐานทดสอบทิ้ง (ไม่แตะฐานข้อมูลจริง)
 

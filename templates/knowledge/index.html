@@ -1,0 +1,56 @@
+<div class="knowledge-page" data-component="api" data-endpoint="api/knowledge/index/get" data-url-params="true" data-url-params-fields="q,category,page" data-pagination="false">
+    <header class="knowledge-bar">
+      <div class="knowledge-wrap">
+        <a class="knowledge-brand icon-book" href="/knowledge" data-i18n>{LNG_Knowledge base}</a>
+        <nav>
+          <a href="/knowledge-articles" data-if="data.is_staff == 1" data-i18n>{LNG_Manage articles}</a>
+          <a href="/helpdesk" data-if="data.is_login == 1" data-i18n>{LNG_My tickets}</a>
+          <a href="/login" data-if="data.is_login != 1" data-i18n>{LNG_Login}</a>
+        </nav>
+      </div>
+    </header>
+    <section class="knowledge-hero">
+      <div class="knowledge-wrap">
+        <h1 data-i18n>{LNG_How can we help you?}</h1>
+        <form class="knowledge-search" data-knowledge-search role="search">
+          <input type="search" name="q" maxlength="200" autocomplete="off" placeholder="{LNG_Describe your problem, for example the printer does not print}" aria-label="{LNG_Search}" data-attr="value:data.q">
+          <button type="submit" class="btn btn-success icon-search" data-i18n>{LNG_Search}</button>
+        </form>
+      </div>
+    </section>
+    <main class="knowledge-wrap knowledge-main">
+      <section data-if="data.categories.length > 0">
+        <h2 data-i18n>{LNG_Category}</h2>
+        <div class="knowledge-categories" data-for="item in data.categories">
+          <template>
+            <a data-attr="href:'/knowledge?category=' + item.category"><span data-text="item.topic"></span><small data-text="item.count"></small></a>
+          </template>
+        </div>
+      </section>
+      <section>
+        <h2 data-if="data.is_home == 1 && data.total > 0" data-i18n>{LNG_Popular articles}</h2>
+        <h2 data-if="data.is_search == 1 && data.total > 0" data-text="'{LNG_Search results} (' + data.total + ')'" data-i18n></h2>
+        <h2 data-if="data.is_search == 0 && data.category_topic != ''" data-text="data.category_topic"></h2>
+        <div class="knowledge-list" data-for="item in data.items">
+          <template>
+            <a data-attr="href:'/knowledge-article?id=' + item.id">
+              <strong data-text="item.topic"></strong>
+              <span data-text="item.excerpt"></span>
+              <small data-text="item.category_topic"></small>
+            </a>
+          </template>
+        </div>
+        <div data-if="data.total == 0">
+          <h2 data-if="data.is_search == 1" data-i18n>{LNG_No articles match your search}</h2>
+          <h2 data-if="data.is_search != 1" data-i18n>{LNG_There are no articles yet}</h2>
+          <p data-if="data.is_search == 1" data-i18n>{LNG_Try other words, or open a ticket and our staff will help you.}</p>
+          <p><a class="btn btn-primary icon-write" href="/helpdesk-receive?id=0" data-i18n>{LNG_Create ticket}</a></p>
+        </div>
+        <div class="knowledge-pages">
+          <span><a class="btn" data-if="data.prev_url != ''" data-attr="href:data.prev_url" data-i18n>{LNG_Previous page}</a></span>
+          <span><a class="btn" data-if="data.next_url != ''" data-attr="href:data.next_url" data-i18n>{LNG_Next page}</a></span>
+        </div>
+        <p data-if="data.is_home != 1"><a class="icon-arrow-left" href="/knowledge" data-i18n>{LNG_All articles}</a></p>
+      </section>
+    </main>
+</div>

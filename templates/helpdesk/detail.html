@@ -8,6 +8,7 @@
       </div>
       <div>
         <a class="btn btn-success icon-edit" data-if="can_edit == 1" data-attr="href:'/helpdesk-receive?id=' + id" data-i18n>{LNG_Edit}</a>
+        <a class="btn btn-info icon-book" data-if="can_write_article == 1" data-attr="href:'/knowledge-write?id=0&ticket=' + id" data-i18n>{LNG_Write an article from this ticket}</a>
         <a class="btn icon-arrow-left" href="/helpdesk" data-i18n>{LNG_My tickets}</a>
       </div>
     </header>

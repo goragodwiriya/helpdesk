@@ -383,5 +383,7 @@ $id = 1;
 $db->update('helpdesk', ['id', 1], ['status' => 1]);
 $r = $reply('BEFORE-UPGRADE');
 ok('before the upgrade: staff can reply', $r['success'], true);
+// คืนคอลัมน์ให้ชุดทดสอบถัดไป
+$db->raw("ALTER TABLE `$table` ADD `guest_name` varchar(100) NOT NULL DEFAULT '', ADD `guest_email` varchar(190) NOT NULL DEFAULT ''");
 
 summary();

@@ -106,7 +106,7 @@ class Controller extends \Gcms\Controller
                 $settings[] = [
                     'title' => $label,
                     'url' => '/helpdesk-categories?type='.$type,
-                    'icon' => $type === 'category' ? 'icon-subcategory' : 'icon-star0'
+                    'icon' => in_array($type, ['category', 'knowledge'], true) ? 'icon-subcategory' : 'icon-star0'
                 ];
             }
         }

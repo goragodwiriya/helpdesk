@@ -1,7 +1,7 @@
 <?php
 /* config.php */
 return [
-    'version' => '7.0.5',
+    'version' => '7.0.6',
     'web_title' => 'Now.js',
     'web_description' => 'Admin Framework by Now.js',
     'timezone' => 'Asia/Bangkok',
@@ -23,5 +23,6 @@ return [
     'helpdesk_inbox_security' => 'ssl',
     'helpdesk_inbox_username' => '',
     'helpdesk_inbox_password' => '',
-    'helpdesk_inbox_folder' => 'INBOX'
+    'helpdesk_inbox_folder' => 'INBOX',
+    'knowledge_ready' => 1
 ];
