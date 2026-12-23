@@ -27,6 +27,7 @@ class Model extends \Kotchasan\Model
      * เงื่อนไขที่รองรับใน $params
      * customer_id  จำกัดเฉพาะ Ticket ของผู้แจ้งรายนี้
      * agent_id     จำกัดเฉพาะ Ticket ที่ Agent รายนี้เป็นเจ้าของ หรือเคยตอบไว้
+     * viewer_id    เฉพาะงานที่เจ้าหน้าที่คนนี้เห็น (งานของตัวเองและงานที่ยังไม่มีคนรับ)
      * unassigned   1 = เฉพาะงานที่ยังไม่มีผู้รับผิดชอบ
      * status priority category from to search overdue
      *
@@ -103,13 +104,31 @@ class Model extends \Kotchasan\Model
         if (!empty($params['agent_id'])) {
             $query->where(self::agentWhere($params['agent_id']), 'OR');
         }
+        if (!empty($params['viewer_id'])) {
+            $query->where(self::viewerWhere($params['viewer_id']), 'OR');
+        }
 
         return $query;
     }
 
     /**
-     * เงื่อนไข (OR) ของงานที่ Agent รายนี้เห็น ตาราง helpdesk ใช้ชื่อย่อ R
+     * เงื่อนไข (OR) ของงานที่เจ้าหน้าที่รายนี้เห็น คืองานของตัวเอง และงานที่ยังไม่ปิดซึ่งไม่มีคนรับ
      * ตัวเลขในหน้าแรกใช้เงื่อนไขเดียวกัน จึงตรงกับรายการที่กดเข้าไปดู
+     *
+     * @param int $agent_id
+     *
+     * @return array
+     */
+    public static function viewerWhere($agent_id)
+    {
+        $where = self::agentWhere($agent_id);
+        $where[] = Sql::create('(R.`agent_id` = 0 AND R.`status` != '.(int) self::$cfg->helpdesk_closed_status.')');
+
+        return $where;
+    }
+
+    /**
+     * เงื่อนไข (OR) ของงานที่เจ้าหน้าที่รายนี้เป็นเจ้าของหรือเคยตอบ ตาราง helpdesk ใช้ชื่อย่อ R
      *
      * @param int $agent_id
      *

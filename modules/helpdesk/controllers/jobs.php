@@ -51,7 +51,7 @@ class Controller extends \Gcms\Table
 
     /**
      * เงื่อนไขจากแถบตัวกรอง
-     * เจ้าหน้าที่ที่ไม่ใช่ผู้ดูแล เห็นเฉพาะงานของตัวเองเท่านั้น
+     * เจ้าหน้าที่ที่ไม่ใช่ผู้ดูแล เห็นเฉพาะงานของตัวเองและงานที่ยังไม่มีคนรับ
      *
      * @param Request $request
      * @param object $login
@@ -68,16 +68,22 @@ class Controller extends \Gcms\Table
             'to' => $request->get('to')->date(),
             'overdue' => $request->get('overdue')->toInt()
         ];
+        $agent_id = $request->get('agent_id')->toInt();
         if (ApiController::hasPermission($login, 'can_manage_helpdesk')) {
-            $agent_id = $request->get('agent_id')->toInt();
             // -1 = เฉพาะงานที่ยังไม่มีผู้รับผิดชอบ
             if ($agent_id === -1) {
                 $params['unassigned'] = 1;
             } elseif ($agent_id > 0) {
                 $params['agent_id'] = $agent_id;
             }
-        } else {
+        } elseif ($agent_id === (int) $login->id) {
             $params['agent_id'] = (int) $login->id;
+        } else {
+            // ค่าอื่นไม่เปิดให้เห็นงานของเจ้าหน้าที่คนอื่น
+            $params['viewer_id'] = (int) $login->id;
+            if ($agent_id === -1) {
+                $params['unassigned'] = 1;
+            }
         }
 
         return $params;
@@ -129,6 +135,11 @@ class Controller extends \Gcms\Table
                 [['value' => -1, 'text' => '{LNG_Unassigned}']],
                 \Helpdesk\Agent\Model::toOptions()
             );
+        } else {
+            $filters['agent_id'] = [
+                ['value' => -1, 'text' => '{LNG_Unassigned}'],
+                ['value' => (int) $login->id, 'text' => (string) $login->name]
+            ];
         }
 
         return $filters;
@@ -284,14 +295,20 @@ class Controller extends \Gcms\Table
         if (!$index) {
             return $this->errorResponse('No data available', 404);
         }
-        if (!empty($index->agent_id) && (int) $index->agent_id !== (int) $login->id
-            && !ApiController::hasPermission($login, 'can_manage_helpdesk')) {
-            return $this->errorResponse('This ticket already has an assignee', 400);
+        if ((int) $index->agent_id !== (int) $login->id) {
+            $where = [['id', (int) $index->id]];
+            if (!ApiController::hasPermission($login, 'can_manage_helpdesk')) {
+                // กดรับพร้อมกันหลายคน คนแรกเท่านั้นที่ได้งาน
+                $where[] = ['agent_id', 0];
+            }
+            if (!\Kotchasan\DB::create()->update('helpdesk', $where, ['agent_id' => (int) $login->id])) {
+                return $this->errorResponse('This ticket already has an assignee', 400);
+            }
         }
-        \Kotchasan\DB::create()->update('helpdesk', [['id', (int) $index->id]], ['agent_id' => (int) $login->id]);
         \Index\Log\Model::add($index->id, 'helpdesk', 'Assign', 'Assign Ticket : '.$index->ticket_no, $login->id);
 
-        return $this->redirectResponse('reload', 'Saved successfully', 200, 0, 'table');
+        // หน้ารายละเอียดไม่มีตาราง ต้องโหลดทั้งหน้า
+        return $this->redirectResponse('reload', 'Saved successfully', 200, 0, $request->post('page')->toString() === 'detail' ? '' : 'table');
     }
 
     /**

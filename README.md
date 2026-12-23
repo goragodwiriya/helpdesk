@@ -9,7 +9,7 @@
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![PHP](https://img.shields.io/badge/PHP-%3E%3D7.4-777bb4.svg)
-![Version](https://img.shields.io/badge/version-7.0.10-green.svg)
+![Version](https://img.shields.io/badge/version-7.0.11-green.svg)
 
 ## ฟีเจอร์
 
@@ -23,7 +23,7 @@
 
 **เจ้าหน้าที่ (Agent) / ผู้ดูแลระบบ**
 - รายการงานทั้งหมด พร้อมค้นหา (รวมชื่อผู้แจ้ง) และตัวกรองสถานะ/หมวดหมู่/ความสำคัญ/งานเกินกำหนด
-- ปุ่ม "รับงาน" และการมอบหมายงานให้ Agent จากหน้ารายละเอียด
+- Agent เห็นงานของตัวเองและงานที่ยังไม่มีคนรับ มีปุ่ม "รับงาน" และการมอบหมายงานให้ Agent จากหน้ารายละเอียด
 - SLA: กำหนดจำนวนวันตอบสนอง ไฮไลต์งานเกินกำหนด
 - Dashboard หน้าแรก และกราฟ Ticket รายเดือน
 - Export รายการ Ticket เป็น CSV

@@ -44,8 +44,7 @@ class Model extends \Kotchasan\Model
     }
 
     /**
-     * จำนวน Ticket ของ Agent รายนี้ แยกตามสถานะ
-     * นับงานเดียวกับที่เห็นในรายการ คืองานที่เป็นเจ้าของและงานที่เคยตอบ
+     * จำนวน Ticket ที่ Agent รายนี้เห็นในรายการ แยกตามสถานะ
      *
      * @param int $agent_id
      *
@@ -53,7 +52,20 @@ class Model extends \Kotchasan\Model
      */
     public static function agentCounts($agent_id)
     {
-        return self::countByStatus(\Helpdesk\Tickets\Model::agentWhere($agent_id), 'OR');
+        return self::countByStatus(\Helpdesk\Tickets\Model::viewerWhere($agent_id), 'OR');
+    }
+
+    /**
+     * จำนวน Ticket ที่ยังไม่ปิดและยังไม่มีคนรับ
+     *
+     * @return int
+     */
+    public static function unassigned()
+    {
+        return array_sum(self::countByStatus([
+            ['R.agent_id', 0],
+            ['R.status', '!=', (int) self::$cfg->helpdesk_closed_status]
+        ]));
     }
 
     /**
@@ -97,7 +109,7 @@ class Model extends \Kotchasan\Model
                 ['R.status', '!=', (int) self::$cfg->helpdesk_closed_status]
             ]);
         if ($agent_id !== null) {
-            $query->where(\Helpdesk\Tickets\Model::agentWhere($agent_id), 'OR');
+            $query->where(\Helpdesk\Tickets\Model::viewerWhere($agent_id), 'OR');
         }
         $row = $query->first();
 

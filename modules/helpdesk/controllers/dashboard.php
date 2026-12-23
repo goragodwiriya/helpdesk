@@ -12,6 +12,7 @@ namespace Helpdesk\Dashboard;
 
 use Gcms\Api as ApiController;
 use Kotchasan\Http\Request;
+use Kotchasan\Language;
 
 /**
  * GET api/helpdesk/dashboard/get    ตัวเลขสรุปของหน้าแรก
@@ -36,6 +37,8 @@ class Controller extends ApiController
     {
         try {
             ApiController::validateMethod($request, 'GET');
+            // ชื่อการ์ดส่งเป็นข้อความสำเร็จรูป ฝั่ง JS ไม่แปลภาษาให้
+            $this->initLanguage($request);
 
             $login = $this->authenticateRequest($request);
             if (!$login) {
@@ -58,11 +61,22 @@ class Controller extends ApiController
             } elseif ($isAgent) {
                 $agent = self::cards(Model::agentCounts($login->id), $statuses, '/helpdesk-jobs');
                 $overdue = (int) Model::overdue($login->id);
+                $unassigned = Model::unassigned();
+                if ($unassigned > 0) {
+                    array_unshift($agent, [
+                        'status' => 0,
+                        'topic' => Language::get('Unassigned'),
+                        'color' => '#2563EB',
+                        'count' => $unassigned,
+                        'icon' => 'icon-customer',
+                        'url' => '/helpdesk-jobs?agent_id=-1'
+                    ]);
+                }
             }
             if ($overdue > 0) {
                 $agent[] = [
                     'status' => 0,
-                    'topic' => 'Overdue',
+                    'topic' => Language::get('Overdue'),
                     'color' => '#FF0000',
                     'count' => $overdue,
                     'icon' => 'icon-warning',
