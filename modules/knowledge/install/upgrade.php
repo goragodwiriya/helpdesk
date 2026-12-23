@@ -27,7 +27,17 @@ if (ensureTable($db, $prefix, $prefix.'_knowledge')) {
         $content[] = '<li class="correct">category: เพิ่มหมวดหมู่ของคลังความรู้</li>';
     }
 }
-// บอกโมดูลว่าฐานข้อมูลพร้อมแล้ว (Gcms/Config.php ประกาศเป็น null)
-if (!isset($config['knowledge_ready'])) {
-    $config['knowledge_ready'] = 1;
+// 7.0.13 นำเข้าบทความทั้งชุด
+if (addColumn($db, $prefix.'_knowledge', 'import_key', 'varchar(100) DEFAULT NULL', 'member_id')) {
+    $content[] = '<li class="correct">knowledge: เพิ่มคอลัมน์ import_key</li>';
+}
+if (addColumn($db, $prefix.'_knowledge', 'import_hash', 'varchar(81) DEFAULT NULL', 'import_key')) {
+    $content[] = '<li class="correct">knowledge: เพิ่มคอลัมน์ import_hash</li>';
+}
+if (!$db->indexExists($prefix.'_knowledge', 'import_key')) {
+    $db->query('ALTER TABLE `'.$prefix.'_knowledge` ADD UNIQUE KEY `import_key` (`import_key`)');
+}
+// บอกโมดูลว่าฐานข้อมูลพร้อมแล้ว (Gcms/Config.php ประกาศเป็น null) 2 = มีคอลัมน์ของการนำเข้า
+if (!isset($config['knowledge_ready']) || $config['knowledge_ready'] < 2) {
+    $config['knowledge_ready'] = 2;
 }

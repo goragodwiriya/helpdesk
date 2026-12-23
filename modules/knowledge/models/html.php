@@ -35,7 +35,7 @@ class Model extends \Kotchasan\KBase
     /**
      * attribute ที่เก็บไว้ นอกนั้นตัดทิ้ง รวมถึง data-* ที่หน้าเว็บใช้สั่งงาน และ class id ที่ทำให้หน้าตาเพี้ยน
      */
-    const ATTRIBUTES = ['href', 'src', 'alt', 'title', 'width', 'height', 'target', 'rel', 'colspan', 'rowspan', 'start', 'sandbox', 'allowfullscreen', 'style'];
+    const ATTRIBUTES = ['href', 'src', 'alt', 'title', 'width', 'height', 'target', 'rel', 'colspan', 'rowspan', 'start', 'poster', 'sandbox', 'allowfullscreen', 'style'];
 
     /**
      * คุณสมบัติของ style ที่เก็บไว้
@@ -86,6 +86,8 @@ class Model extends \Kotchasan\KBase
                     $node->setAttribute('src', $src);
                     $node->setAttribute('loading', 'lazy');
                 }
+            } elseif (strtolower($node->nodeName) === 'video') {
+                self::video($node);
             }
         }
         $result = '';
@@ -94,6 +96,37 @@ class Model extends \Kotchasan\KBase
         }
 
         return trim($result);
+    }
+
+    /**
+     * วิดีโอ รับเฉพาะไฟล์ที่เก็บในเว็บนี้ และกำหนดวิธีแสดงเอง
+     *
+     * @param \DOMElement $node
+     *
+     * @return void
+     */
+    private static function video(\DOMElement $node)
+    {
+        $src = self::source($node->getAttribute('src'));
+        if (!preg_match('#^'.preg_quote(DATA_FOLDER.self::FOLDER, '#').'[0-9a-f]{32}\.mp4$#', $src)) {
+            $node->parentNode->removeChild($node);
+
+            return;
+        }
+        $node->setAttribute('src', $src);
+        $poster = $node->getAttribute('poster') === '' ? '' : self::source($node->getAttribute('poster'));
+        if ($poster === '') {
+            $node->removeAttribute('poster');
+        } else {
+            $node->setAttribute('poster', $poster);
+        }
+        while ($node->firstChild) {
+            $node->removeChild($node->firstChild);
+        }
+        $node->setAttribute('controls', 'controls');
+        $node->setAttribute('playsinline', '');
+        // มีภาพปกแล้วไม่ต้องโหลดวิดีโอจนกว่าจะกดเล่น
+        $node->setAttribute('preload', $poster === '' ? 'metadata' : 'none');
     }
 
     /**
@@ -176,7 +209,31 @@ class Model extends \Kotchasan\KBase
     }
 
     /**
-     * ชื่อไฟล์รูปของเว็บนี้ที่อยู่ในเนื้อหา
+     * บันทึกวิดีโอ MP4 คืนค่าที่อยู่แบบสัมพัทธ์ ค่าว่างถ้าไม่ใช่ MP4
+     *
+     * @param string $data
+     *
+     * @return string
+     */
+    public static function storeVideo($data)
+    {
+        // ไฟล์ MP4 ขึ้นต้นด้วยกล่อง ftyp เสมอ ชื่อไฟล์ตั้งเองและลงท้าย .mp4 เท่านั้น
+        if (strlen($data) < 32 || substr($data, 4, 4) !== 'ftyp') {
+            return '';
+        }
+        $dir = ROOT_PATH.DATA_FOLDER.self::FOLDER;
+        $name = bin2hex(random_bytes(16)).'.mp4';
+        if (!\Kotchasan\File::makeDirectory($dir) || file_put_contents($dir.$name, $data) !== strlen($data)) {
+            @unlink($dir.$name);
+
+            return '';
+        }
+
+        return DATA_FOLDER.self::FOLDER.$name;
+    }
+
+    /**
+     * ชื่อไฟล์รูปและวิดีโอของเว็บนี้ที่อยู่ในเนื้อหา
      *
      * @param string $html
      *
@@ -184,7 +241,7 @@ class Model extends \Kotchasan\KBase
      */
     public static function images($html)
     {
-        preg_match_all('#src="'.preg_quote(DATA_FOLDER.self::FOLDER, '#').'([0-9a-f]{32}\.[a-z]+)"#', (string) $html, $match);
+        preg_match_all('#(?:src|poster)="'.preg_quote(DATA_FOLDER.self::FOLDER, '#').'([0-9a-f]{32}\.[a-z0-9]+)"#', (string) $html, $match);
 
         return array_values(array_unique($match[1]));
     }

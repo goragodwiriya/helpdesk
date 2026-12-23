@@ -8,6 +8,7 @@
 | `/knowledge-article?id=` | ทุกคน (ตามสถานะบทความ) | `api/knowledge/index/article` · `/vote` |
 | `/knowledge-articles` | เจ้าหน้าที่ | `api/knowledge/articles` · `/action` |
 | `/knowledge-write?id=` · `?id=0&ticket=` | เจ้าหน้าที่ | `api/knowledge/write/get` · `/save` · `/upload` |
+| `/knowledge-import` | ผู้ที่เผยแพร่ได้ | `api/knowledge/import/get` · `/save` |
 
 ## สถานะและสิทธิ์
 
@@ -44,4 +45,38 @@ list($items, $count) = \Knowledge\Search\Model::find($query, \Knowledge\Article\
 
 `Html\Model::clean()` ทำความสะอาดที่เซิร์ฟเวอร์ก่อนบันทึก เหลือเพียงแท็ก แอตทริบิวต์ และสไตล์ที่อนุญาต
 
-ทดสอบ: `php modules/helpdesk/tests/run.php` (ชุด `test8`)
+วิดีโอรับเฉพาะไฟล์ MP4 ที่มากับการนำเข้าทั้งชุด (`datas/knowledge/`) วิดีโอจากที่อื่นใช้การฝัง YouTube หรือ Vimeo
+
+## นำเข้าทั้งชุด
+
+เมนู คลังความรู้ > นำเข้าบทความ รับไฟล์ zip หนึ่งไฟล์ (ต้องเปิดส่วนขยาย `zip` ของ PHP) ถ้าไฟล์ใหญ่กว่าที่เซิร์ฟเวอร์รับอัปโหลด ใช้บรรทัดคำสั่ง
+
+```bash
+php modules/knowledge/tools/import.php package.zip [--status=draft|public|members] [--overwrite]
+```
+
+```
+package.zip
+├── manifest.json
+├── articles/first.html
+├── images/screen.png
+└── videos/demo.mp4
+```
+
+```json
+{
+  "format": "helpdesk-knowledge",
+  "version": 1,
+  "package": "my-manual",
+  "articles": [
+    {"key": "first", "topic": "เริ่มต้นใช้งาน", "category": "เริ่มต้น", "keywords": "สมัคร, login", "file": "articles/first.html"}
+  ]
+}
+```
+
+- `package` และ `key` ใช้ `a-z 0-9 _ -` ทั้งสองค่ารวมกันบอกว่าเป็นบทความเดิมหรือใหม่ จึงห้ามเปลี่ยนในรุ่นต่อไปของชุดเดียวกัน
+- ใน HTML อ้างไฟล์ด้วยที่อยู่ภายใน zip (`<img src="images/screen.png">` · `<video src="videos/demo.mp4" poster="images/demo.webp"></video>`) และลิงก์ถึงบทความอื่นในชุดด้วย `<a href="article:first">`
+- หมวดหมู่ที่ยังไม่มีชื่อนี้ถูกเพิ่มให้ บทความในไฟล์เรียงอย่างไร หน้าเว็บแสดงตามนั้นจนกว่ายอดอ่านจะต่างกัน
+- นำเข้าซ้ำได้ บทความที่ต้นฉบับเปลี่ยนถูกปรับปรุงโดยใช้สถานะและหมวดหมู่เดิม บทความที่แก้ในเว็บแล้วไม่ถูกเขียนทับนอกจากจะเลือก บทความที่ไม่อยู่ในไฟล์รุ่นใหม่ไม่ถูกลบ
+
+ทดสอบ: `php modules/helpdesk/tests/run.php` (ชุด `test8` และ `test12`)
