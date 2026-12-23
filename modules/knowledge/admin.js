@@ -9,14 +9,14 @@ EventManager.on('router:initialized', () => {
     template: 'knowledge/index.html',
     title: '{LNG_Knowledge base}',
     requireAuth: false,
-    layout: false
+    layout: 'layouts/site.html'
   });
 
   RouterManager.register('/knowledge-article', {
     template: 'knowledge/article.html',
     title: '{LNG_Knowledge base}',
     requireAuth: false,
-    layout: false
+    layout: 'layouts/site.html'
   });
 
   RouterManager.register('/knowledge-articles', {

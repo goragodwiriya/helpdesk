@@ -663,4 +663,10 @@ class Config extends \Kotchasan\Config
      * @var int
      */
     public $chat_ai_visitor = 20;
+    /**
+     * หน้าตาของหน้าเว็บฝั่งลูกค้า (Site\Settings\Model) ว่าง = ค่าเริ่มต้น
+     *
+     * @var array
+     */
+    public $customer_site = [];
 }

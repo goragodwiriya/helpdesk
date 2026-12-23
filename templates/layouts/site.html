@@ -1,0 +1,60 @@
+<!-- layout ของหน้าเว็บฝั่งลูกค้า (หลังบ้านใช้ app.html) modules/site/admin.js เลือก layout ตามสิทธิ์
+     และเติมชื่อ โลโก้ เมนู และข้อความตามที่ตั้งไว้ในหน้า "หน้าเว็บลูกค้า" -->
+<div class="site" data-site>
+  <header class="site-top">
+    <div class="site-wrap">
+      <a class="site-brand" href="/" data-site-home><span class="site-logo icon-support" data-site-logo></span><span data-site-name></span></a>
+      <nav class="site-links" data-site-links aria-label="{LNG_Menu}"></nav>
+      <div class="site-user">
+        <span class="site-lang" data-component="lang-toggle" data-locales="th,en" title="{LNG_Switch language}">
+          <span class="icon-language" data-lang-label></span>
+        </span>
+        <a class="site-button" href="/login" data-site-show="guest" data-i18n>{LNG_Login}</a>
+        <a class="site-button" href="/" data-site-show="staff" data-i18n>{LNG_Back office}</a>
+        <a class="site-button" href="/helpdesk-receive?id=0" data-site-show="customer" data-i18n>{LNG_Create ticket}</a>
+        <details class="site-account" data-site-show="customer staff">
+          <summary><img src="images/default-avatar.webp" alt="" data-site-avatar><span data-site-user></span></summary>
+          <div>
+            <a class="icon-customer" href="/profile" data-site-profile data-i18n>{LNG_Edit Profile}</a>
+            <a class="icon-signout" href="/logout" data-i18n>{LNG_Logout}</a>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  <section class="site-hero" data-site-hero>
+    <div class="site-wrap">
+      <div>
+        <h1 data-site-heading></h1>
+        <p data-site-text></p>
+        <form class="site-search" data-knowledge-search role="search">
+          <input type="search" name="q" maxlength="200" autocomplete="off" placeholder="{LNG_Describe your problem, for example the printer does not print}" aria-label="{LNG_Search}">
+          <button type="submit" class="icon-search" data-i18n>{LNG_Search}</button>
+        </form>
+      </div>
+      <div class="site-art" aria-hidden="true">
+        <img alt="" data-site-image hidden>
+        <svg viewBox="0 0 420 270" data-site-drawing>
+          <rect x="30" y="30" width="230" height="200" rx="16" fill="#fff"/>
+          <rect x="54" y="56" width="130" height="16" rx="8" fill="#1b2130"/>
+          <rect x="54" y="92" width="182" height="10" rx="5" fill="#cfd5e2"/>
+          <rect x="54" y="112" width="160" height="10" rx="5" fill="#cfd5e2"/>
+          <rect x="54" y="132" width="174" height="10" rx="5" fill="#cfd5e2"/>
+          <rect x="54" y="164" width="86" height="40" rx="9" fill="#ffb703"/>
+          <path d="M200 96h170a20 20 0 0 1 20 20v52a20 20 0 0 1-20 20H262l-30 26v-26h-32z" fill="#1b2130"/>
+          <circle cx="262" cy="142" r="9" fill="#fff"/>
+          <circle cx="295" cy="142" r="9" fill="#fff"/>
+          <circle cx="328" cy="142" r="9" fill="#ffb703"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+  <main class="site-wrap site-main" data-router-outlet></main>
+  <footer class="site-foot">
+    <div class="site-wrap">
+      <strong data-site-name></strong>
+      <p data-site-contact></p>
+    </div>
+  </footer>
+  <span class="site-chat-sample icon-comments" data-i18n>{LNG_Chat with us}</span>
+</div>
