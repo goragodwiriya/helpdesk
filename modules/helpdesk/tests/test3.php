@@ -140,4 +140,25 @@ ok('ไม่มีคีย์ labels/datasets แบบ Chart.js', isset($r['d
 $r = hd_call($c, 'graph', hd_request(5, 'GET', ['months' => 6]));
 ok('ผู้ใช้ทั่วไปดูกราฟไม่ได้', $r['success'], false);
 
+// ทุกวันของเดือนต้องได้เดือนเรียงกันครบ ไม่ซ้ำ ไม่หาย
+$badDays = [];
+for ($day = strtotime('2026-12-01 12:00'); $day <= strtotime('2028-03-31 12:00'); $day = strtotime('+1 day', $day)) {
+    $expect = [];
+    for ($i = 11, $y = (int) date('Y', $day), $m = (int) date('n', $day); $i >= 0; $i--) {
+        $n = $y * 12 + $m - 1 - $i;
+        $expect[] = \Kotchasan\Language::get('MONTH_SHORT', null, $n % 12 + 1).' '.substr((string) intdiv($n, 12), -2);
+    }
+    $series = \Helpdesk\Dashboard\Model::monthly(12, $day);
+    if (array_column($series[0]['data'], 'label') !== $expect) {
+        $badDays[] = date('Y-m-d', $day);
+    }
+}
+ok('กราฟมีเดือนครบทุกวันตั้งแต่ ธ.ค. 2026 ถึง มี.ค. 2028', implode(' ', $badDays), '');
+// ยอดของเดือนก่อนหน้าต้องไม่หายเมื่อเปิดในวันสิ้นเดือน
+$last = strtotime(date('Y-m-t 12:00:00'));
+$sum = array_sum(array_column(\Helpdesk\Dashboard\Model::monthly(12, $last)[0]['data'], 'value'));
+$sum1 = array_sum(array_column(\Helpdesk\Dashboard\Model::monthly(12, strtotime(date('Y-m-01 12:00:00')))[0]['data'], 'value'));
+ok('ยอดรวมในวันสิ้นเดือนเท่ากับวันที่ 1', $sum, $sum1);
+ok('ยอดรวมในกราฟไม่ว่าง', $sum > 0);
+
 summary();
