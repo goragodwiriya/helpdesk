@@ -44,6 +44,9 @@ class Controller extends \Gcms\Controller
                 ['title' => '{LNG_Read articles}', 'url' => '/knowledge', 'icon' => 'icon-search'],
                 ['title' => '{LNG_Manage articles}', 'url' => '/knowledge-articles', 'icon' => 'icon-edit']
             ];
+            if (Article::canPublish($login)) {
+                $menu['children'][] = ['title' => '{LNG_Import articles}', 'url' => '/knowledge-import', 'icon' => 'icon-import'];
+            }
         }
 
         return parent::insertMenuAfter($menus, [$menu], 'dashboard');

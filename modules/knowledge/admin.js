@@ -31,6 +31,12 @@ EventManager.on('router:initialized', () => {
     menuPath: '/knowledge-articles',
     requireAuth: true
   });
+
+  RouterManager.register('/knowledge-import', {
+    template: 'knowledge/import.html',
+    title: '{LNG_Import articles}',
+    requireAuth: true
+  });
 });
 
 /**

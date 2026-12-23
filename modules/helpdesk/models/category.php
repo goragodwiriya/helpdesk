@@ -81,12 +81,18 @@ class Model extends \Kotchasan\Model
             $where[] = ['is_active', 1];
         }
 
-        return static::createQuery()
+        $items = static::createQuery()
             ->select('category_id', 'topic', 'color', 'is_active')
             ->from('category')
             ->where($where)
             ->orderBy('category_id')
             ->fetchAll(true);
+        // คอลัมน์เป็นข้อความ ฐานข้อมูลจึงเรียง 10 ไว้ก่อน 2
+        usort($items, function ($a, $b) {
+            return (int) $a['category_id'] <=> (int) $b['category_id'];
+        });
+
+        return $items;
     }
 
     /**

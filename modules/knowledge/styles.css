@@ -244,3 +244,11 @@
     font-size: 1.4rem;
   }
 }
+.knowledge-body video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1rem 0;
+  border-radius: 10px;
+  background: #0f172a;
+}
