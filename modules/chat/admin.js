@@ -142,7 +142,7 @@ const ChatView = {
  * กล่องแชตมุมจอ แสดงในหน้าคลังความรู้และหน้า Ticket ของผู้ที่ไม่ใช่เจ้าหน้าที่
  */
 const ChatWidget = {
-  PATHS: ['/knowledge', '/knowledge-article', '/helpdesk', '/helpdesk-receive', '/helpdesk-detail'],
+  PATHS: ['/', '/knowledge', '/knowledge-article', '/helpdesk', '/helpdesk-receive', '/helpdesk-detail'],
   STORAGE_KEY: 'helpdesk_chat_open',
 
   root: null,
@@ -157,7 +157,8 @@ const ChatWidget = {
   messages: [],
 
   async route(path) {
-    if (!this.PATHS.includes(path)) {
+    // หน้าแรกของเจ้าหน้าที่คือสรุป Ticket ไม่ใช่หน้าของลูกค้า
+    if (!this.PATHS.includes(path) || (path === '/' && !document.querySelector('[data-site]'))) {
       this.hide();
       return;
     }

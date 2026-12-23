@@ -1,50 +1,38 @@
 <div class="knowledge-page" data-component="api" data-endpoint="api/knowledge/index/article" data-url-params="true" data-url-params-fields="id" data-pagination="false">
-    <header class="knowledge-bar">
-      <div class="knowledge-wrap">
-        <a class="knowledge-brand icon-book" href="/knowledge" data-i18n>{LNG_Knowledge base}</a>
-        <nav>
-          <a href="/knowledge-articles" data-if="data.is_staff == 1" data-i18n>{LNG_Manage articles}</a>
-          <a href="/helpdesk" data-if="data.is_login == 1" data-i18n>{LNG_My tickets}</a>
-          <a href="/login" data-if="data.is_login != 1" data-i18n>{LNG_Login}</a>
-        </nav>
+  <section data-if="data.found != 1">
+    <h1 data-i18n>{LNG_This article was not found}</h1>
+    <p data-if="data.is_login != 1" data-i18n>{LNG_Some articles are for members only, please log in and try again.}</p>
+    <p><a class="btn btn-primary icon-search" href="/knowledge" data-i18n>{LNG_Search the knowledge base}</a></p>
+  </section>
+  <article class="knowledge-article" data-if="data.found == 1">
+    <a class="icon-arrow-left" data-attr="href:'/knowledge?category=' + data.category" data-text="data.category_topic"></a>
+    <h1 data-text="data.topic"></h1>
+    <div class="knowledge-meta">
+      <span><span data-i18n>{LNG_Updated}</span> <span data-text="data.updated_at | date"></span></span>
+      <span class="knowledge-status is-status0" data-if="data.is_draft == 1" data-i18n>{LNG_Draft}</span>
+      <span class="knowledge-status is-status2" data-if="data.is_members == 1" data-i18n>{LNG_Members only}</span>
+      <a class="icon-edit" data-if="data.can_edit == 1" data-attr="href:'/knowledge-write?id=' + data.id" data-i18n>{LNG_Edit}</a>
+    </div>
+    <div class="knowledge-body" data-html="data.detail"></div>
+    <div class="knowledge-vote" data-if="data.is_draft == 0" data-attr="data-id:data.id">
+      <div class="knowledge-ask">
+        <strong data-i18n>{LNG_Did this article help you?}</strong>
+        <button type="button" class="btn btn-success" data-knowledge-vote="1" data-i18n>{LNG_Yes, it helped}</button>
+        <button type="button" class="btn" data-knowledge-vote="0" data-i18n>{LNG_No, it did not}</button>
       </div>
-    </header>
-    <main class="knowledge-wrap knowledge-main">
-      <section data-if="data.found != 1">
-        <h1 data-i18n>{LNG_This article was not found}</h1>
-        <p data-if="data.is_login != 1" data-i18n>{LNG_Some articles are for members only, please log in and try again.}</p>
-        <p><a class="btn btn-primary icon-search" href="/knowledge" data-i18n>{LNG_Search the knowledge base}</a></p>
-      </section>
-      <article class="knowledge-article" data-if="data.found == 1">
-        <a class="icon-arrow-left" data-attr="href:'/knowledge?category=' + data.category" data-text="data.category_topic"></a>
-        <h1 data-text="data.topic"></h1>
-        <div class="knowledge-meta">
-          <span><span data-i18n>{LNG_Updated}</span> <span data-text="data.updated_at | date"></span></span>
-          <span class="knowledge-status is-status0" data-if="data.is_draft == 1" data-i18n>{LNG_Draft}</span>
-          <span class="knowledge-status is-status2" data-if="data.is_members == 1" data-i18n>{LNG_Members only}</span>
-          <a class="icon-edit" data-if="data.can_edit == 1" data-attr="href:'/knowledge-write?id=' + data.id" data-i18n>{LNG_Edit}</a>
-        </div>
-        <div class="knowledge-body" data-html="data.detail"></div>
-        <div class="knowledge-vote" data-if="data.is_draft == 0" data-attr="data-id:data.id">
-          <div class="knowledge-ask">
-            <strong data-i18n>{LNG_Did this article help you?}</strong>
-            <button type="button" class="btn btn-success" data-knowledge-vote="1" data-i18n>{LNG_Yes, it helped}</button>
-            <button type="button" class="btn" data-knowledge-vote="0" data-i18n>{LNG_No, it did not}</button>
-          </div>
-          <div class="knowledge-thanks" data-i18n>{LNG_Thank you for your feedback}</div>
-          <div class="knowledge-more">
-            <span data-i18n>{LNG_Sorry about that. Open a ticket and our staff will help you.}</span>
-            <a class="btn btn-primary icon-write" href="/helpdesk-receive?id=0" data-i18n>{LNG_Create ticket}</a>
-          </div>
-        </div>
-        <section data-if="data.related.length > 0">
-          <h2 data-i18n>{LNG_Related articles}</h2>
-          <div class="knowledge-list" data-for="item in data.related">
-            <template>
-              <a data-attr="href:'/knowledge-article?id=' + item.id"><strong data-text="item.topic"></strong></a>
-            </template>
-          </div>
-        </section>
-      </article>
-    </main>
+      <div class="knowledge-thanks" data-i18n>{LNG_Thank you for your feedback}</div>
+      <div class="knowledge-more">
+        <span data-i18n>{LNG_Sorry about that. Open a ticket and our staff will help you.}</span>
+        <a class="btn btn-primary icon-write" href="/helpdesk-receive?id=0" data-i18n>{LNG_Create ticket}</a>
+      </div>
+    </div>
+    <section data-if="data.related.length > 0">
+      <h2 data-i18n>{LNG_Related articles}</h2>
+      <div class="knowledge-list" data-for="item in data.related">
+        <template>
+          <a data-attr="href:'/knowledge-article?id=' + item.id"><strong data-text="item.topic"></strong></a>
+        </template>
+      </div>
+    </section>
+  </article>
 </div>

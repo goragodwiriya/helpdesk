@@ -90,7 +90,7 @@ $upgradeOk = strpos($upgradeText, 'ปรับรุ่นเรียบร้
 echo $upgradeOk ? "   ตัวติดตั้งทำงานสำเร็จ\n" : "   ตัวติดตั้งล้มเหลว\n$upgradeText\n";
 
 echo "3) ทดสอบโมดูล\n";
-$suites = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8', 'test9', 'test10'];
+$suites = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8', 'test9', 'test10', 'test11'];
 // อีเมลที่ระบบส่งระหว่างทดสอบเก็บเป็นไฟล์ ไม่ส่งออกไปจริง
 $mailDir = $sandbox.'/tmp-mail';
 mkdir($mailDir);
