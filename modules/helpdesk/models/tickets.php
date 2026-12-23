@@ -101,14 +101,28 @@ class Model extends \Kotchasan\Model
 
         // Agent เห็นงานที่ตัวเองเป็นเจ้าของ หรือเคยตอบไว้ (ของเดิมนับจากการตอบเท่านั้น)
         if (!empty($params['agent_id'])) {
-            $agentId = (int) $params['agent_id'];
-            $statusTable = \Kotchasan\DB::create()->getTableName('helpdesk_status');
-            $query->where([
-                ['R.agent_id', $agentId],
-                Sql::create('EXISTS(SELECT 1 FROM `'.$statusTable.'` S WHERE S.`helpdesk_id` = R.`id` AND S.`agent_id` = '.$agentId.')')
-            ], 'OR');
+            $query->where(self::agentWhere($params['agent_id']), 'OR');
         }
 
         return $query;
+    }
+
+    /**
+     * เงื่อนไข (OR) ของงานที่ Agent รายนี้เห็น ตาราง helpdesk ใช้ชื่อย่อ R
+     * ตัวเลขในหน้าแรกใช้เงื่อนไขเดียวกัน จึงตรงกับรายการที่กดเข้าไปดู
+     *
+     * @param int $agent_id
+     *
+     * @return array
+     */
+    public static function agentWhere($agent_id)
+    {
+        $agent_id = (int) $agent_id;
+        $statusTable = \Kotchasan\DB::create()->getTableName('helpdesk_status');
+
+        return [
+            ['R.agent_id', $agent_id],
+            Sql::create('EXISTS(SELECT 1 FROM `'.$statusTable.'` S WHERE S.`helpdesk_id` = R.`id` AND S.`agent_id` = '.$agent_id.')')
+        ];
     }
 }

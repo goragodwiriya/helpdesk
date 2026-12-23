@@ -30,7 +30,7 @@ class Model extends \Kotchasan\Model
      */
     public static function myCounts($member_id)
     {
-        return self::countByStatus([['customer_id', (int) $member_id]]);
+        return self::countByStatus([['R.customer_id', (int) $member_id]]);
     }
 
     /**
@@ -40,12 +40,12 @@ class Model extends \Kotchasan\Model
      */
     public static function allCounts()
     {
-        return self::countByStatus([]);
+        return self::countByStatus();
     }
 
     /**
      * จำนวน Ticket ของ Agent รายนี้ แยกตามสถานะ
-     * นับงานที่เป็นเจ้าของ งานที่เคยตอบ และงานใหม่ที่ยังไม่มีใครรับ
+     * นับงานเดียวกับที่เห็นในรายการ คืองานที่เป็นเจ้าของและงานที่เคยตอบ
      *
      * @param int $agent_id
      *
@@ -53,16 +53,7 @@ class Model extends \Kotchasan\Model
      */
     public static function agentCounts($agent_id)
     {
-        $agent_id = (int) $agent_id;
-        $statusTable = \Kotchasan\DB::create()->getTableName('helpdesk_status');
-
-        return self::countByStatus([
-            [
-                ['agent_id', $agent_id],
-                ['status', (int) self::$cfg->helpdesk_first_status],
-                Sql::create('EXISTS(SELECT 1 FROM `'.$statusTable.'` S WHERE S.`helpdesk_id` = `helpdesk`.`id` AND S.`agent_id` = '.$agent_id.')')
-            ]
-        ], 'OR');
+        return self::countByStatus(\Helpdesk\Tickets\Model::agentWhere($agent_id), 'OR');
     }
 
     /**
@@ -73,16 +64,16 @@ class Model extends \Kotchasan\Model
      *
      * @return array
      */
-    protected static function countByStatus($where, $condition = 'AND')
+    protected static function countByStatus(array $where = [], $condition = 'AND')
     {
         $query = static::createQuery()
-            ->select('status', Sql::COUNT('id', 'count'))
-            ->from('helpdesk');
-        foreach ($where as $item) {
-            $query->where($item, $condition);
+            ->select('R.status', Sql::COUNT('R.id', 'count'))
+            ->from('helpdesk R');
+        if (!empty($where)) {
+            $query->where($where, $condition);
         }
         $result = [];
-        foreach ($query->groupBy('status')->fetchAll(true) as $item) {
+        foreach ($query->groupBy('R.status')->fetchAll(true) as $item) {
             $result[(int) $item['status']] = (int) $item['count'];
         }
 
@@ -92,24 +83,23 @@ class Model extends \Kotchasan\Model
     /**
      * จำนวน Ticket ที่เลยกำหนดส่งและยังไม่ปิดงาน
      *
-     * @param int|null $agent_id จำกัดเฉพาะงานของ Agent รายนี้ (null = ทั้งระบบ)
+     * @param int|null $agent_id จำกัดเฉพาะงานที่ Agent รายนี้เห็น (null = ทั้งระบบ)
      *
      * @return int
      */
     public static function overdue($agent_id = null)
     {
-        $where = [
-            [Sql::DATE('due_date'), '<', date('Y-m-d')],
-            ['status', '!=', (int) self::$cfg->helpdesk_closed_status]
-        ];
+        $query = static::createQuery()
+            ->select(Sql::COUNT('R.id', 'count'))
+            ->from('helpdesk R')
+            ->where([
+                [Sql::DATE('R.due_date'), '<', date('Y-m-d')],
+                ['R.status', '!=', (int) self::$cfg->helpdesk_closed_status]
+            ]);
         if ($agent_id !== null) {
-            $where[] = ['agent_id', (int) $agent_id];
+            $query->where(\Helpdesk\Tickets\Model::agentWhere($agent_id), 'OR');
         }
-        $row = static::createQuery()
-            ->select(Sql::COUNT('id', 'count'))
-            ->from('helpdesk')
-            ->where($where)
-            ->first();
+        $row = $query->first();
 
         return empty($row->count) ? 0 : (int) $row->count;
     }
