@@ -31,17 +31,24 @@ use Kotchasan\Validator;
 class Model extends \Kotchasan\KBase
 {
     /**
+     * ขนาดรวมของไฟล์ที่แนบไปกับอีเมล (ไบต์)
+     */
+    const MAX_ATTACHMENT = 10485760;
+
+    /**
      * ส่งข้อความแจ้งเตือน คืนค่าข้อความผลลัพธ์สำหรับแสดงให้ผู้ใช้
      *
      * @param int $id ID ของ Ticket
      * @param int $status_id ID ของข้อความที่เพิ่งบันทึก
      * @param int $private 1 = ข้อความภายใน ไม่ส่งให้ผู้แจ้ง
      * @param bool $isNew true = เพิ่งเปิด Ticket, false = ตอบกลับ (ดูจากสถานะไม่ได้ ตอบแล้วสถานะอาจยังเป็นสถานะแรก)
+     * @param bool $byEmail true = ผู้แจ้งส่งมาทางอีเมล ไม่ส่งข้อความเดิมกลับไปอีก
      *
      * @return string
      */
-    public static function send($id, $status_id, $private = 0, $isNew = false)
+    public static function send($id, $status_id, $private = 0, $isNew = false, $byEmail = false)
     {
+        $guestColumns = \Helpdesk\Inbound\Model::ready();
         $order = \Kotchasan\Model::createQuery()
             ->select(
                 'R.id',
@@ -56,6 +63,8 @@ class Model extends \Kotchasan\KBase
                 'R.agent_id owner_id',
                 'S.comment',
                 'S.agent_id author_id',
+                $guestColumns ? 'R.guest_name' : "'' guest_name",
+                $guestColumns ? 'R.guest_email' : "'' guest_email",
                 Sql::GROUP_CONCAT('A.agent_id', 'agents', ',', true)
             )
             ->from('helpdesk R')
@@ -105,6 +114,13 @@ class Model extends \Kotchasan\KBase
         $mailto = '';
         $line_uid = '';
         $telegram_id = '';
+        $isGuest = (int) $order->customer_id === 0 && (string) $order->guest_email !== '';
+        if ($isGuest) {
+            $customer = $order->guest_name;
+            $mailto = empty($private) ? $order->guest_email : '';
+        }
+        // ตอบทางอีเมลแล้วไม่ต้องได้สำเนาของตัวเอง
+        $toCustomer = empty($private) && !($byEmail && !$isNew);
         $emails = [];
         $lines = [];
         $telegrams = [];
@@ -122,7 +138,7 @@ class Model extends \Kotchasan\KBase
         foreach ($recipients as $item) {
             if ((int) $item->id === (int) $order->customer_id) {
                 $customer = $item->name;
-                if (empty($private)) {
+                if ($toCustomer) {
                     $mailto = $item->username;
                     $line_uid = $item->line_uid;
                     $telegram_id = $item->telegram_id;
@@ -138,11 +154,15 @@ class Model extends \Kotchasan\KBase
             }
         }
 
+        if (!$toCustomer) {
+            $mailto = '';
+        }
+
         // ข้อความเก็บแบบ textarea() (เช่น $ เป็น &#36;) แปลงกลับก่อนส่ง
         $message = \Kotchasan\Text::untextarea($isNew ? $order->detail : $order->comment);
         $status_text = \Helpdesk\Category\Model::topicOf($statuses, $order->status);
         $status_color = \Helpdesk\Category\Model::colorOf($statuses, $order->status);
-        $url = WEB_URL.'helpdesk-detail?id='.$order->id;
+        $url = \Gcms\Api::siteUrl().'helpdesk-detail?id='.$order->id;
 
         // ข้อความสั้นสำหรับ LINE และ Telegram (ของเดิมเป็น plain text)
         $plain = Language::trans(implode("\n", [
@@ -195,31 +215,47 @@ class Model extends \Kotchasan\KBase
             $subject = '['.\Kotchasan\Text::plainText(self::$cfg->web_title).'] '.Language::get('Helpdesk').' '.$order->ticket_no.' : '.$status_text;
             $variables = [
                 'WEB_TITLE' => self::$cfg->web_title,
-                'WEB_URL' => WEB_URL,
+                'WEB_URL' => \Gcms\Api::siteUrl(),
                 'HEADLINE' => Language::get($isNew ? 'New ticket' : 'Ticket updated'),
                 'TICKET_NO' => $order->ticket_no,
-                'CUSTOMER' => $customer,
-                'SUBJECT' => $order->subject,
+                'CUSTOMER' => htmlspecialchars((string) $customer, ENT_QUOTES, 'UTF-8', false),
+                'SUBJECT' => htmlspecialchars((string) $order->subject, ENT_QUOTES, 'UTF-8', false),
                 'CATEGORY' => \Helpdesk\Category\Model::topicOf($categories, $order->category),
                 'PRIORITY' => \Helpdesk\Category\Model::topicOf($priorities, $order->priority),
                 'CREATED_AT' => Date::format($order->created_at),
                 'STATUS' => $status_text,
                 'STATUS_COLOR' => $status_color,
                 'MESSAGE' => nl2br(htmlspecialchars((string) $message, ENT_QUOTES, 'UTF-8')),
-                'URL' => $url,
-                'ACTIONS' => ''
+                'VIEW' => self::viewButton($url),
+                'ACTIONS' => '',
+                'MARKER' => '',
+                'FOOTER' => '{LNG_This email was sent automatically, please do not reply.}'
             ];
 
             if (Validator::email($mailto)) {
                 $variables['INTRO'] = self::intro('helpdesk_mail_user', 'Your ticket has been updated.');
-                $toCustomer = $variables;
+                $body = $variables;
                 // ปุ่มตอบว่าแก้ได้แล้วหรือยัง มีเฉพาะในอีเมลของผู้แจ้งที่แจ้งคำตอบของเจ้าหน้าที่
                 if (!$isNew && (int) $order->author_id > 0 && (int) $order->author_id !== (int) $order->customer_id) {
-                    $toCustomer['ACTIONS'] = \Helpdesk\Answer\Model::buttons($order->id, $status_id, $order->customer_id, $order->status);
+                    $body['ACTIONS'] = \Helpdesk\Answer\Model::buttons($order->id, $status_id, $order->customer_id, $order->status);
                 }
-                $err = \Kotchasan\Email::send($customer.'<'.$mailto.'>', self::$cfg->noreply_email, $subject, self::render($toCustomer));
-                if ($err->error()) {
-                    $ret[] = strip_tags($err->getErrorMessage());
+                $files = [];
+                if ($isGuest) {
+                    // เข้าระบบไม่ได้ ไม่มีหน้า Ticket ให้เปิด ไฟล์ของเจ้าหน้าที่จึงแนบไปกับอีเมล
+                    $body['VIEW'] = '';
+                    $files = $isNew ? [] : \Helpdesk\Attachment\Model::paths($status_id);
+                }
+                if ($isNew && $byEmail) {
+                    // ที่อยู่ผู้ส่งปลอมได้ ไม่ส่งข้อความ หัวเรื่อง หรือชื่อที่ได้รับมาต่อไปยังที่อยู่นั้น
+                    $body['MESSAGE'] = Language::get('We have received your email. Our staff will reply to you.');
+                    if ($isGuest) {
+                        $body['SUBJECT'] = '-';
+                        $body['CUSTOMER'] = htmlspecialchars($mailto, ENT_QUOTES, 'UTF-8');
+                    }
+                }
+                $error = self::mailCustomer($order, $isGuest ? '' : $customer, $mailto, $subject, $body, $files);
+                if ($error !== '') {
+                    $ret[] = $error;
                 }
             }
 
@@ -238,6 +274,85 @@ class Model extends \Kotchasan\KBase
         return empty($ret)
             ? Language::get('Your message was sent successfully')
             : implode("\n", array_unique($ret));
+    }
+
+    /**
+     * ส่งอีเมลถึงผู้แจ้ง ถ้าเปิดรับอีเมลไว้ผู้แจ้งตอบกลับมาที่กล่องเมลได้
+     *
+     * @param object $order
+     * @param string $name
+     * @param string $mailto
+     * @param string $subject
+     * @param array $variables
+     * @param array $files path ของไฟล์แนบ
+     *
+     * @return string ข้อผิดพลาด
+     */
+    private static function mailCustomer($order, $name, $mailto, $subject, array $variables, array $files)
+    {
+        $canReply = \Helpdesk\Inbound\Model::enabled();
+        if (!$canReply && empty($files)) {
+            $err = \Kotchasan\Email::send($name === '' ? $mailto : $name.'<'.$mailto.'>', self::$cfg->noreply_email, $subject, self::render($variables));
+
+            return $err->error() ? strip_tags($err->getErrorMessage()) : '';
+        }
+
+        $reference = '';
+        if ($canReply) {
+            $reference = \Helpdesk\Inbound\Model::reference($order->id, $order->customer_id, $order->guest_email);
+            $variables['MARKER'] = '##- {LNG_Please type your reply above this line} -##';
+            $variables['FOOTER'] = '{LNG_You can reply to this email to add a message to the ticket.} [ref:'.$reference.']';
+        }
+        $html = self::render($variables);
+        $charset = empty(self::$cfg->email_charset) ? 'utf-8' : strtolower(self::$cfg->email_charset);
+        $encode = function ($text) use ($charset) {
+            return $charset === 'utf-8' ? $text : (string) iconv('utf-8', $charset.'//TRANSLIT', $text);
+        };
+
+        $mail = \Kotchasan\Email::mailer($charset);
+        $title = $encode(\Kotchasan\Text::plainText(self::$cfg->web_title));
+        $mail->setFrom(self::$cfg->noreply_email, $title);
+        $mail->addReplyTo($canReply ? self::$cfg->helpdesk_inbox_address : self::$cfg->noreply_email, $title);
+        $mail->addAddress($mailto, $encode(trim(strip_tags($name))));
+        $mail->Subject = $encode($subject);
+        $mail->msgHTML($encode($html));
+        $text = preg_replace(['#</(p|div|tr|td|table)>#i', '/[ \t]+/', '/\s*\n\s*/'], ["\n", ' ', "\n"], $html);
+        $mail->AltBody = $encode(trim(html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        // โปรแกรมตอบอัตโนมัติไม่ตอบอีเมลที่มีหัวนี้
+        $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
+        $mail->addCustomHeader('X-Auto-Response-Suppress', 'All');
+        if ($reference !== '') {
+            $domain = substr((string) strrchr(self::$cfg->helpdesk_inbox_address, '@'), 1);
+            $mail->MessageID = '<'.$reference.'.'.bin2hex(random_bytes(8)).'@'.$domain.'>';
+        }
+        $size = 0;
+        $skipped = false;
+        foreach ($files as $file) {
+            $size += (int) filesize($file);
+            if ($size > self::MAX_ATTACHMENT) {
+                $skipped = true;
+                break;
+            }
+            $mail->addAttachment($file);
+        }
+        if (!$mail->send()) {
+            return strip_tags($mail->ErrorInfo);
+        }
+
+        return $skipped ? Language::get('Some files are too large to send by email') : '';
+    }
+
+    /**
+     * ปุ่มเปิดหน้า Ticket ในอีเมล
+     *
+     * @param string $url
+     *
+     * @return string
+     */
+    private static function viewButton($url)
+    {
+        return '<p style="margin:24px 0 0"><a href="'.htmlspecialchars($url, ENT_QUOTES, 'UTF-8').'" style="display:inline-block;padding:11px 22px;background:#2563eb;color:#ffffff;'
+            .'text-decoration:none;border-radius:6px;font-size:14px;font-weight:600">{LNG_View} {LNG_Ticket}</a></p>';
     }
 
     /**
@@ -267,7 +382,9 @@ class Model extends \Kotchasan\KBase
         $file = ROOT_PATH.'modules/helpdesk/views/email.html';
         $template = is_file($file) ? file_get_contents($file) : '%MESSAGE%';
         // แปลเทมเพลตก่อน แล้วแทนค่ารอบเดียว ข้อความของผู้ใช้จึงไม่ถูกแทนค่าซ้ำ
-        $variables['ACTIONS'] = Language::trans((string) ($variables['ACTIONS'] ?? ''));
+        foreach (['ACTIONS', 'VIEW', 'MARKER', 'FOOTER'] as $key) {
+            $variables[$key] = Language::trans((string) ($variables[$key] ?? ''));
+        }
         $replace = [];
         foreach ($variables as $key => $value) {
             $replace['%'.$key.'%'] = (string) $value;

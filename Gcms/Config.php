@@ -569,4 +569,60 @@ class Config extends \Kotchasan\Config
      * @var string
      */
     public $helpdesk_mail_agent = '';
+    /**
+     * รับอีเมลตอบกลับของผู้แจ้งเข้า Ticket
+     * 0 = ปิด, 1 = เปิด, null = ยังไม่ได้ปรับรุ่นฐานข้อมูล (ตัวปรับรุ่นเขียน 0 ลง settings/config.php)
+     *
+     * @var int|null
+     */
+    public $helpdesk_inbox = null;
+    /**
+     * ผู้ที่เปิด Ticket ใหม่ทางอีเมลได้
+     * 0 = ไม่มี (รับเฉพาะการตอบกลับ), 1 = สมาชิก, 2 = ทุกคน
+     *
+     * @var int
+     */
+    public $helpdesk_inbox_new = 0;
+    /**
+     * ที่อยู่อีเมลของกล่องที่ผู้แจ้งตอบกลับมา
+     *
+     * @var string
+     */
+    public $helpdesk_inbox_address = '';
+    /**
+     * เซิร์ฟเวอร์ IMAP ของกล่องเมล
+     *
+     * @var string
+     */
+    public $helpdesk_inbox_host = '';
+    /**
+     * พอร์ต IMAP
+     *
+     * @var int
+     */
+    public $helpdesk_inbox_port = 993;
+    /**
+     * ssl = เข้ารหัสตั้งแต่เริ่ม, tls = STARTTLS
+     *
+     * @var string
+     */
+    public $helpdesk_inbox_security = 'ssl';
+    /**
+     * ชื่อผู้ใช้ของกล่องเมล
+     *
+     * @var string
+     */
+    public $helpdesk_inbox_username = '';
+    /**
+     * รหัสผ่านของกล่องเมล ไม่ส่งออกไปที่เบราว์เซอร์
+     *
+     * @var string
+     */
+    public $helpdesk_inbox_password = '';
+    /**
+     * โฟลเดอร์ที่อ่าน
+     *
+     * @var string
+     */
+    public $helpdesk_inbox_folder = 'INBOX';
 }

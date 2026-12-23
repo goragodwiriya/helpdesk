@@ -4,7 +4,7 @@
 (Kotchasan 6.x render ฝั่ง server, DataTable + View classes, 3,708 บรรทัด)
 มาเป็นโมดูล pluggable ของ Now.js — ทำงานเหมือนเดิมครบทุกฟีเจอร์ และใช้ข้อมูลเดิมได้ทันที
 
-ตรวจด้วย `php modules/helpdesk/tests/run.php` — 192 assertion แบบ end-to-end
+ตรวจด้วย `php modules/helpdesk/tests/run.php` — 369 assertion แบบ end-to-end
 ชุดทดสอบสร้างฐานข้อมูลของตัวเองจากสคีมาและข้อมูลของระบบเดิม รัน `install/upgrade2.php` ของจริง
 แล้วจึงเรียก Controller ทั้งหมด จบแล้วลบฐานทดสอบทิ้ง (ไม่แตะฐานข้อมูลจริง)
 
@@ -29,6 +29,7 @@
 |---|---|
 | `{prefix}_helpdesk` | Ticket · เดิม `create_date` → `created_at` · เพิ่ม `agent_id` `updated_at` `due_date` · `detail` เป็น TEXT |
 | `{prefix}_helpdesk_status` | ข้อความตอบกลับ แถวแรกของแต่ละ Ticket คือเนื้อหาที่ผู้แจ้งเปิดเรื่องไว้ · `comment` เป็น TEXT |
+| `{prefix}_helpdesk_mail` | อีเมลที่ระบบอ่านจากกล่องเมลแล้ว และผลของแต่ละฉบับ กันการรับซ้ำ |
 | `{prefix}_category` | `ticketstatus` `ticketpriority` `category` · `published` → `is_active` (base จัดการให้) |
 | `{prefix}_number` | running number ของ `ticket_no` · เดิม `last_update` → `updated_at` และตัดคอลัมน์ `key` |
 
@@ -42,6 +43,24 @@
 ลิงก์ใช้ได้ 14 วัน เฉพาะ Ticket และผู้แจ้งคนนั้น และเฉพาะกับคำตอบล่าสุดของเจ้าหน้าที่ (ดู `models/answer.php`)
 ที่อยู่เว็บในลิงก์มาจาก `web_url` ในหน้าตั้งค่าทั่วไป ถ้าไม่ได้ตั้งไว้ใช้ที่อยู่ที่กำลังเปิดอยู่
 
+## รับอีเมลตอบกลับ
+
+ปิดอยู่จนกว่าจะเปิดในหน้าตั้งค่าโมดูล (`/helpdesk-settings`) อ่านกล่องเมลด้วย IMAP ผ่าน `cron.php`
+(`models/imap.php` ใช้เพียง openssl ไม่ต้องมี ext-imap) บรรทัดของ cron อยู่ในหน้าเดียวกัน พร้อมปุ่มทดสอบ
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `cron.php` | ทำงานทีละรอบ เรียกผ่านเว็บไม่ได้ |
+| `models/imap.php` | อ่านกล่องเมล ตรวจใบรับรองของเซิร์ฟเวอร์เสมอ |
+| `models/mime.php` | แยกข้อความและไฟล์แนบ แปลงเป็น UTF-8 (รวม TIS-620) |
+| `models/inbound.php` | จับคู่กับ Ticket ตรวจผู้ส่ง จำกัดจำนวน บันทึก |
+
+- การตอบกลับต้องมีรหัสอ้างอิงที่ลงลายเซ็นไว้ และส่งจากที่อยู่ของผู้แจ้งคนนั้น ตอบ Ticket ที่ปิดแล้วเป็นการเปิดใหม่
+- การเปิด Ticket ใหม่ทางอีเมล (`helpdesk_inbox_new`) 0 = ไม่ได้ (ค่าเริ่มต้น) 1 = สมาชิก 2 = ทุกคน
+- ผู้ที่ไม่ใช่สมาชิกไม่มีบัญชี `customer_id` เป็น 0 ชื่อและอีเมลอยู่ใน `guest_name` `guest_email` ได้คำตอบและไฟล์ทางอีเมล
+- ตอบอัตโนมัติ จดหมายข่าว และอีเมลของระบบเองถูกข้าม ที่ไม่ได้รับยังอยู่ในกล่องเมลเป็นยังไม่ได้อ่าน
+- จำกัด: อีเมล 15 MB ไฟล์แนบ 10 ไฟล์ · ตอบกลับ 10 ครั้งต่อ Ticket ต่อชั่วโมง · Ticket ใหม่ต่อวัน สมาชิก 10 ที่อยู่อื่น 5 รวมผู้ที่ไม่ใช่สมาชิก 50
+
 **สิทธิ์ใช้ชื่อเดิม** `can_manage_helpdesk` และ `helpdesk_agent` ผู้ใช้เดิมไม่ต้องตั้งค่าใหม่
 
 ## ค่ากำหนด (`settings/config.php`)
@@ -49,6 +68,8 @@
 `helpdesk_first_status` `helpdesk_closed_status` `helpdesk_reopened_status`
 `helpdesk_prefix` `helpdesk_no` `helpdesk_w` `helpdesk_img_typies`
 `helpdesk_sla_days` `helpdesk_mail_user` `helpdesk_mail_agent`
+`helpdesk_inbox` `helpdesk_inbox_new` `helpdesk_inbox_address` `helpdesk_inbox_host` `helpdesk_inbox_port`
+`helpdesk_inbox_security` `helpdesk_inbox_username` `helpdesk_inbox_password` `helpdesk_inbox_folder`
 
 ประกาศไว้ 3 ที่ตามกฎ: `Gcms/Config.php` · `install/settings/config.php` · `install/upgrade2.php`
 

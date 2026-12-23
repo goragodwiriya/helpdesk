@@ -105,12 +105,13 @@ class Model extends \Kotchasan\KBase
         $customer_id = (int) $match[5];
 
         $ticket = \Kotchasan\Model::createQuery()
-            ->select('R.id', 'R.ticket_no', 'R.subject', 'R.status', 'R.customer_id')
+            ->select('R.id', 'R.ticket_no', 'R.subject', 'R.status', 'R.customer_id', 'U.active', \Helpdesk\Inbound\Model::ready() ? 'R.guest_email' : "'' guest_email")
             ->from('helpdesk R')
-            ->join('user U', [['U.id', 'R.customer_id'], ['U.active', 1]], 'INNER')
+            ->join('user U', [['U.id', 'R.customer_id']], 'LEFT')
             ->where([['R.id', (int) $match[3]], ['R.customer_id', $customer_id]])
             ->first();
-        if (!$ticket) {
+        // ผู้แจ้งเป็นสมาชิกที่ยังใช้งานได้ หรือเปิด Ticket ทางอีเมลโดยไม่เป็นสมาชิก
+        if (!$ticket || ($customer_id > 0 ? empty($ticket->active) : (string) $ticket->guest_email === '')) {
             return ['', null, $invalid, false];
         }
 
@@ -126,7 +127,7 @@ class Model extends \Kotchasan\KBase
         $answers = \Kotchasan\Model::createQuery()
             ->select(Sql::COUNT('id', 'count'))
             ->from('helpdesk_status')
-            ->where([['helpdesk_id', (int) $ticket->id], ['member_id', $customer_id], ['id', '>', $status_id]])
+            ->where([['helpdesk_id', (int) $ticket->id], ['member_id', $customer_id], ['agent_id', 0], ['private', 0], ['id', '>', $status_id]])
             ->first();
         $answers = $answers ? (int) $answers->count : 0;
 

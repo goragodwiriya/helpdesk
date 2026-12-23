@@ -192,3 +192,23 @@
     flex-wrap: wrap;
   }
 }
+/* อีเมลล่าสุดในหน้าตั้งค่า */
+.helpdesk-mail {
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.6fr);
+  gap: 4px 12px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--color-border, #e4e7eb);
+  font-size: 0.9em;
+}
+.helpdesk-mail > span {
+  overflow-wrap: anywhere;
+}
+.helpdesk-mail.is-ok > span:last-child {
+  color: var(--color-success, #15803d);
+}
+@media (max-width: 768px) {
+  .helpdesk-mail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

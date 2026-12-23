@@ -9,7 +9,7 @@
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![PHP](https://img.shields.io/badge/PHP-%3E%3D7.4-777bb4.svg)
-![Version](https://img.shields.io/badge/version-7.0.4-green.svg)
+![Version](https://img.shields.io/badge/version-7.0.5-green.svg)
 
 ## ฟีเจอร์
 
@@ -26,6 +26,7 @@
 - Export รายการ Ticket เป็น CSV
 - จัดการหมวดหมู่ สถานะ และระดับความสำคัญของ Ticket (กำหนดสีได้)
 - อีเมลแจ้งเตือนแบบ HTML ปรับข้อความเกริ่นนำได้จากหน้าตั้งค่า
+- รับการตอบกลับทางอีเมลเข้า Ticket เดิม และเลือกให้เปิด Ticket ใหม่ทางอีเมลได้ (ปิดอยู่จนกว่าจะเปิดในหน้าตั้งค่า ต้องมีกล่องเมล IMAP และ cron)
 
 **ระบบพื้นฐาน**
 - ระบบสมาชิก/สิทธิ์ (สมาชิก, ผู้ดูแลระบบ, หัวหน้าแผนก, Agent) พร้อมหน้าเข้าสู่ระบบ ลืมรหัสผ่าน และยืนยันบัญชี
@@ -89,6 +90,7 @@ location ~ ^/datas/(helpdesk(-[0-9a-f]+)?|(.+/)?(cache|logs))/ { deny all; }
 | `helpdesk_img_typies` | ชนิดไฟล์ภาพที่อนุญาต |
 | `helpdesk_w` | ความกว้างภาพที่ย่อเมื่ออัปโหลด |
 | `helpdesk_mail_user` / `helpdesk_mail_agent` | ข้อความเกริ่นนำอีเมลถึงผู้แจ้ง / เจ้าหน้าที่ |
+| `helpdesk_inbox` / `helpdesk_inbox_new` | รับการตอบกลับทางอีเมล / ผู้ที่เปิด Ticket ใหม่ทางอีเมลได้ |
 
 > `settings/config.php` และ `settings/database.php` มีรหัสลับของระบบ **ห้าม commit ขึ้น repository สาธารณะ**
 > ตรวจ `.gitignore` ให้แน่ใจก่อนเผยแพร่ fork ของคุณ

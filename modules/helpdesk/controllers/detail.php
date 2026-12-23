@@ -78,7 +78,8 @@ class Controller extends ApiController
                 $replies[] = [
                     'id' => (int) $item->id,
                     'helpdesk_id' => (int) $item->helpdesk_id,
-                    'name' => (string) $item->name,
+                    // ข้อความทางอีเมลของผู้แจ้งที่ไม่ใช่สมาชิก และข้อความของระบบ ไม่มีผู้เขียนในตาราง user
+                    'name' => (int) $item->agent_id > 0 || (int) $item->member_id > 0 ? (string) $item->name : (empty($item->private) ? (string) $index->customer : Language::get('System')),
                     'comment' => \Helpdesk\Text\Model::highlighter($item->comment),
                     'created_at' => $item->created_at,
                     'time_ago' => \Helpdesk\Text\Model::timeAgo($item->created_at),
@@ -99,6 +100,7 @@ class Controller extends ApiController
                 'detail' => \Helpdesk\Text\Model::highlighter($index->detail),
                 'customer' => (string) $index->customer,
                 'customer_id' => (int) $index->customer_id,
+                'customer_email' => (string) ($index->guest_email ?? ''),
                 'customer_phone' => (string) $index->customer_phone,
                 'customer_status' => (int) $index->customer_status,
                 'avatar' => ApiController::getAvatarUrl($index->customer_id),
