@@ -52,4 +52,31 @@ ok('filters มี agent_id (admin)', isset($r['data']['filters']['agent_id']));
 $r = hd_call($c, 'index', hd_request(2));
 ok('agent ไม่เห็น filter agent_id', isset($r['data']['filters']['agent_id']), false);
 
+echo "--- สรุปหน้าแรกของเจ้าหน้าที่ ---\n";
+$db = \Kotchasan\DB::create();
+$dashboard = new \Helpdesk\Dashboard\Controller();
+// งานที่เลยกำหนด: งานหนึ่งของ agent1 และทุกงานที่ไม่ใช่ของ agent1 ต้องไม่ปนกัน
+$db->raw('UPDATE `'.$db->getTableName('helpdesk').'` SET `due_date`=\'2024-01-01\' WHERE `id` IN (1,2,3)');
+foreach ([1 => 'แอดมิน', 2 => 'agent1', 3 => 'agent2'] as $member => $name) {
+    $r = hd_call($dashboard, 'get', hd_request($member));
+    ok($name.': สรุปขึ้น', [$r['success'], $r['data']['data']['is_agent'] ?? null], [true, 1]);
+    $cards = $r['data']['data']['agent'] ?? [];
+    ok($name.': มีการ์ด', count($cards) > 0);
+    $total = 0;
+    foreach ($cards as $card) {
+        parse_str((string) parse_url($card['url'], PHP_URL_QUERY), $query);
+        $list = hd_call($c, 'index', hd_request($member, 'GET', $query));
+        ok($name.': การ์ด '.$card['topic'].' ตรงกับรายการที่กดเข้าไป', $card['count'], (int) $list['data']['meta']['total']);
+        $total += $card['status'] > 0 ? $card['count'] : 0;
+    }
+    $list = hd_call($c, 'index', hd_request($member));
+    ok($name.': รวมทุกสถานะเท่ากับจำนวนงานที่เห็น', $total, (int) $list['data']['meta']['total']);
+}
+// Agent ที่ยังไม่มีงาน
+$db->raw('UPDATE `'.$db->getTableName('user').'` SET `permission`=\',helpdesk_agent,\' WHERE `id`=5');
+$r = hd_call($dashboard, 'get', hd_request(5));
+ok('Agent ที่ยังไม่มีงาน: สรุปขึ้น ไม่มีการ์ด', [$r['success'], $r['data']['data']['is_agent'], $r['data']['data']['agent_total']], [true, 1, 0]);
+$db->raw('UPDATE `'.$db->getTableName('user').'` SET `permission`=\'\' WHERE `id`=5');
+$db->raw('UPDATE `'.$db->getTableName('helpdesk').'` SET `due_date`=NULL WHERE `id` IN (1,2,3)');
+
 summary();
