@@ -82,6 +82,163 @@
         </div>
         <div class="comment" data-i18n>{LNG_Introduction text in the notification email, leave blank to use the default text}</div>
       </fieldset>
+      <fieldset>
+        <legend class="icon-comments" data-i18n>{LNG_Chat}</legend>
+        <p class="message warning" data-if="chat_ready != 1" data-i18n>{LNG_The database has not been upgraded yet, open /install/ to upgrade before using this feature}</p>
+        <div data-if="chat_ready == 1">
+          <label for="set_chat" data-i18n>{LNG_Chat for customers}</label>
+          <span class="form-control icon-config">
+            <select id="set_chat" name="chat_enabled" data-attr="value:chat_enabled">
+              <option value="0" data-i18n>{LNG_Off}</option>
+              <option value="1" data-i18n>{LNG_On}</option>
+            </select>
+          </span>
+          <div class="comment" data-i18n>{LNG_Shows a chat button on the knowledge base and ticket pages. Questions are answered from the articles, and customers can ask for your staff.}</div>
+        </div>
+        <div data-if="chat_ready == 1">
+          <label for="set_chat_greeting" data-i18n>{LNG_Greeting}</label>
+          <span class="form-control icon-comments">
+            <textarea id="set_chat_greeting" name="chat_greeting" rows="2" maxlength="500" data-text="chat_greeting"></textarea>
+          </span>
+          <div class="comment" data-i18n>{LNG_Leave blank to use the default text}</div>
+        </div>
+        <p class="message warning" data-if="chat_ready == 1 && chat_ai_ready != 1" data-i18n>{LNG_The database has not been upgraded yet, open /install/ to upgrade before using this feature}</p>
+        <div data-if="chat_ai_ready == 1">
+          <label for="set_chat_ai" data-i18n>{LNG_Let AI write the answers}</label>
+          <span class="form-control icon-support">
+            <select id="set_chat_ai" name="chat_ai" data-attr="value:chat_ai">
+              <option value="0" data-i18n>{LNG_Off}</option>
+              <option value="1" data-i18n>{LNG_On}</option>
+            </select>
+          </span>
+          <div class="comment" data-i18n>{LNG_The AI answers only from the articles that the customer may read. The question and those articles are sent to the AI service that you chose, which may charge for them. Email addresses and long numbers in the question are removed first.}</div>
+          <div class="comment" data-if="chat_ai_provider == 1"><span data-i18n>{LNG_AI service}</span>: <span data-text="chat_ai_service"></span></div>
+          <div class="message warning" data-if="chat_ai_provider != 1" data-i18n>{LNG_The AI is not ready yet. Turn it on and enter the API key in Settings, AI Settings (main administrator only). Until then the chat answers with articles.}</div>
+        </div>
+        <div class="form-group" data-if="chat_ai_ready == 1">
+          <div class="width50">
+            <label for="set_chat_ai_daily" data-i18n>{LNG_AI answers per day, everyone together}</label>
+            <span class="form-control icon-number">
+              <input type="number" id="set_chat_ai_daily" name="chat_ai_daily" min="1" max="100000" data-attr="value:chat_ai_daily">
+            </span>
+          </div>
+          <div class="width50">
+            <label for="set_chat_ai_visitor" data-i18n>{LNG_AI answers per day for one person}</label>
+            <span class="form-control icon-customer">
+              <input type="number" id="set_chat_ai_visitor" name="chat_ai_visitor" min="1" max="1000" data-attr="value:chat_ai_visitor">
+            </span>
+          </div>
+        </div>
+        <div data-if="chat_ai_ready == 1">
+          <div class="comment" data-text="chat_ai_usage"></div>
+          <div class="comment" data-i18n>{LNG_When the limit is reached or the AI does not answer, the chat goes on with articles and your staff.}</div>
+          <div class="message error" data-if="chat_ai_error != ''"><span data-i18n>{LNG_Last problem today}</span>: <span data-text="chat_ai_error"></span></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="icon-email" data-i18n>{LNG_Replies by email}</legend>
+        <p class="message warning" data-if="inbox_ready != 1" data-i18n>{LNG_The database has not been upgraded yet, open /install/ to upgrade before using this feature}</p>
+        <div data-if="inbox_ready == 1">
+          <label for="set_inbox" data-i18n>{LNG_Receive replies from customers by email}</label>
+          <span class="form-control icon-config">
+            <select id="set_inbox" name="helpdesk_inbox" data-attr="value:helpdesk_inbox">
+              <option value="0" data-i18n>{LNG_Off}</option>
+              <option value="1" data-i18n>{LNG_On}</option>
+            </select>
+          </span>
+          <div class="comment" data-i18n>{LNG_Customers can answer the notification email and the message is added to their ticket. Use a mailbox that is only for this.}</div>
+        </div>
+        <div data-if="inbox_ready == 1">
+          <label for="set_inbox_new" data-i18n>{LNG_Open new tickets by email}</label>
+          <span class="form-control icon-customer">
+            <select id="set_inbox_new" name="helpdesk_inbox_new" data-attr="value:helpdesk_inbox_new">
+              <option value="0" data-i18n>{LNG_No, replies only}</option>
+              <option value="1" data-i18n>{LNG_Members only}</option>
+              <option value="2" data-i18n>{LNG_Anyone, including people who are not members}</option>
+            </select>
+          </span>
+          <div class="comment" data-i18n>{LNG_People who are not members get the answers by email and can reply, without an account.}</div>
+        </div>
+        <div data-if="inbox_ready == 1">
+          <label for="set_inbox_address" data-i18n>{LNG_Email address that customers reply to}</label>
+          <span class="form-control icon-email">
+            <input type="email" id="set_inbox_address" name="helpdesk_inbox_address" maxlength="190" placeholder="support@example.com" data-attr="value:helpdesk_inbox_address">
+          </span>
+        </div>
+        <div class="form-group" data-if="inbox_ready == 1">
+          <div class="width33">
+            <label for="set_inbox_host" data-i18n>{LNG_Mailbox server} (IMAP)</label>
+            <span class="form-control icon-world">
+              <input type="text" id="set_inbox_host" name="helpdesk_inbox_host" maxlength="190" placeholder="imap.example.com" data-attr="value:helpdesk_inbox_host">
+            </span>
+          </div>
+          <div class="width33">
+            <label for="set_inbox_security" data-i18n>{LNG_Security}</label>
+            <span class="form-control icon-lock">
+              <select id="set_inbox_security" name="helpdesk_inbox_security" data-attr="value:helpdesk_inbox_security">
+                <option value="ssl">SSL/TLS (993)</option>
+                <option value="tls">STARTTLS (143)</option>
+              </select>
+            </span>
+          </div>
+          <div class="width33">
+            <label for="set_inbox_port" data-i18n>{LNG_Port}</label>
+            <span class="form-control icon-number">
+              <input type="number" id="set_inbox_port" name="helpdesk_inbox_port" min="1" max="65535" data-attr="value:helpdesk_inbox_port">
+            </span>
+          </div>
+        </div>
+        <div class="form-group" data-if="inbox_ready == 1">
+          <div class="width33">
+            <label for="set_inbox_username" data-i18n>{LNG_Username}</label>
+            <span class="form-control icon-user">
+              <input type="text" id="set_inbox_username" name="helpdesk_inbox_username" maxlength="190" autocomplete="off" data-attr="value:helpdesk_inbox_username">
+            </span>
+          </div>
+          <div class="width33">
+            <label for="set_inbox_password" data-i18n>{LNG_Password}</label>
+            <span class="form-control icon-password">
+              <input type="password" id="set_inbox_password" name="helpdesk_inbox_password" autocomplete="new-password" data-attr="placeholder:helpdesk_inbox_password_placeholder">
+            </span>
+          </div>
+          <div class="width33">
+            <label for="set_inbox_folder" data-i18n>{LNG_Folder}</label>
+            <span class="form-control icon-folder">
+              <input type="text" id="set_inbox_folder" name="helpdesk_inbox_folder" maxlength="100" data-attr="value:helpdesk_inbox_folder">
+            </span>
+          </div>
+        </div>
+        <div class="comment" data-if="inbox_ready == 1" data-i18n>{LNG_Gmail needs an app password. Microsoft 365 and Outlook.com mailboxes do not allow this kind of login.}</div>
+        <div data-if="inbox_ready == 1">
+          <button type="button" class="btn icon-email" data-action="click.prevent:requestApi" data-api-url="api/helpdesk/settings/testinbox" data-api-method="post" data-i18n>{LNG_Test the saved mailbox settings}</button>
+        </div>
+        <div data-if="inbox_ready == 1">
+          <label for="set_inbox_cron" data-i18n>{LNG_Cron job}</label>
+          <span class="form-control icon-clock">
+            <input type="text" id="set_inbox_cron" readonly data-attr="value:inbox_cron">
+          </span>
+          <div class="comment" data-i18n>{LNG_Add this line to the cron jobs of your hosting. New emails are read every 5 minutes.}</div>
+          <div class="comment" data-if="inbox_last_run != ''"><span data-i18n>{LNG_Last checked}</span> <span data-text="inbox_last_run | datetime"></span></div>
+          <div class="message error" data-if="inbox_error != ''" data-text="inbox_error"></div>
+        </div>
+        <div data-if="inbox_mails.length > 0">
+          <label data-i18n>{LNG_Latest emails}</label>
+          <div class="helpdesk-mails" data-for="item in inbox_mails">
+            <template>
+              <div class="helpdesk-mail" data-class="item.is_ok == 1 ? 'helpdesk-mail is-ok' : 'helpdesk-mail'">
+                <span data-text="item.created_at | datetime"></span>
+                <span data-text="item.sender"></span>
+                <span data-text="item.subject"></span>
+                <span>
+                  <span data-text="item.result"></span>
+                  <a data-if="item.ticket_no != ''" data-attr="href:'/helpdesk-detail?id=' + item.helpdesk_id" data-text="'#' + item.ticket_no"></a>
+                </span>
+              </div>
+            </template>
+          </div>
+          <div class="comment" data-i18n>{LNG_Emails that were not accepted stay unread in the mailbox.}</div>
+        </div>
+      </fieldset>
       <fieldset class="submit">
         <button type="submit" class="btn btn-primary icon-save" data-i18n>{LNG_Save}</button>
       </fieldset>

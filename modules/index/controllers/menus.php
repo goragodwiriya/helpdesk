@@ -60,6 +60,11 @@ class Controller extends \Gcms\Controller
                     'title' => 'Theme Settings',
                     'url' => '/theme-settings',
                     'icon' => 'icon-brush'
+                ],
+                [
+                    'title' => 'Customer Pages',
+                    'url' => '/site-settings',
+                    'icon' => 'icon-world'
                 ]
             ];
             if (ApiController::isNotDemoMode($login)) {

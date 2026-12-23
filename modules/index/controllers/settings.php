@@ -25,7 +25,7 @@ class Controller extends ApiController
     /**
      * รูปที่หน้าตั้งค่าอัปโหลด/ลบได้ (ชื่อไฟล์ใต้ DATA_FOLDER/images/ ไม่มีนามสกุล)
      */
-    const IMAGE_ITEMS = ['logo', 'bg_image', 'company_logo', 'company_stamp', 'login_image', 'dashboard_image', 'site_logo', 'pwa_icon', 'screenshot'];
+    const IMAGE_ITEMS = ['logo', 'bg_image', 'company_logo', 'company_stamp', 'login_image', 'dashboard_image', 'site_logo', 'site_image', 'pwa_icon', 'screenshot'];
 
     /**
      * รายชื่อค่าตั้งค่าที่ห้ามส่งกลับไปแสดงบนหน้าจอ
@@ -382,6 +382,37 @@ class Controller extends ApiController
         return $result;
     }
 
+    /**
+     * หน้าตาของหน้าเว็บฝั่งลูกค้า
+     *
+     * @return array
+     */
+    private function getSiteData()
+    {
+        $site = \Site\Settings\Model::get();
+        $links = $site['links'];
+        unset($site['links']);
+        $result = ['theme_color' => \Site\Settings\Model::themeColor(), 'web_title' => \Site\Settings\Model::webTitle()];
+        foreach ($site as $key => $value) {
+            $result['site_'.$key] = $value;
+        }
+        $result['site_name'] = $result['site_name'] ?: $result['web_title'];
+        $result['site_color'] = $result['site_color'] ?: $result['theme_color'];
+        for ($i = 1; $i <= \Site\Settings\Model::LINKS; $i++) {
+            $result['site_link_text'.$i] = $links[$i - 1]['text'] ?? '';
+            $result['site_link_url'.$i] = $links[$i - 1]['url'] ?? '';
+        }
+        $result['site_logo'] = self::imageField('site_logo', 'Logo');
+        $result['site_image'] = self::imageField('site_image', 'Home page picture');
+        $logo = self::storedImage('images/logo');
+        $result['default_logo'] = $logo === null ? '' : WEB_URL.DATA_FOLDER.$logo;
+        // ปุ่มแชตเป็นค่าเดียวกับในหน้าตั้งค่าของโมดูล
+        $result['chat_ready'] = \Chat\Room\Model::ready() ? 1 : 0;
+        $result['chat_enabled'] = \Chat\Room\Model::enabled() ? 1 : 0;
+
+        return $result;
+    }
+
     // ==================== Public Endpoints ====================
 
     /**
@@ -482,6 +513,16 @@ class Controller extends ApiController
     }
 
     /**
+     * Customer page settings endpoint
+     * @param Request $request
+     * @return mixed
+     */
+    public function site(Request $request)
+    {
+        return $this->getSettingsResponse($request, $this->getSiteData(), [], 'Customer pages');
+    }
+
+    /**
      * Company settings endpoint
      *
      * @param Request $request
@@ -519,6 +560,30 @@ class Controller extends ApiController
     public function removeLogo(Request $request)
     {
         return $this->removeImage($request, 'logo');
+    }
+
+    /**
+     * Remove the logo of the customer pages
+     *
+     * @param Request $request
+     *
+     * @return mixed
+     */
+    public function removeSiteLogo(Request $request)
+    {
+        return $this->removeImage($request, 'site_logo');
+    }
+
+    /**
+     * Remove the picture of the customer home page
+     *
+     * @param Request $request
+     *
+     * @return mixed
+     */
+    public function removeSiteImage(Request $request)
+    {
+        return $this->removeImage($request, 'site_image');
     }
 
     /**
@@ -970,6 +1035,24 @@ class Controller extends ApiController
         }
 
         return [];
+    }
+
+    /**
+     * หน้าตาของหน้าเว็บฝั่งลูกค้า
+     *
+     * @param array $body
+     * @param object $config
+     *
+     * @return array
+     */
+    private function parseSiteSettings($body, $config)
+    {
+        $errors = \Site\Settings\Model::apply($body, $config);
+        if (empty($errors) && \Chat\Room\Model::ready()) {
+            $config->chat_enabled = $this->toBoolean($body, 'chat_enabled');
+        }
+
+        return $errors;
     }
 
     /**
@@ -2244,7 +2327,7 @@ class Controller extends ApiController
                 } elseif ($file->hasUploadFile()) {
                     try {
                         // รูปหน้า login / banner dashboard แสดงใหญ่ จึงเก็บกว้างกว่ารูปทั่วไป
-                        $width = in_array($item, ['login_image', 'dashboard_image'], true) ? (int) (self::$cfg->cover_img_size ?? 1920) : self::$cfg->stored_img_size;
+                        $width = in_array($item, ['login_image', 'dashboard_image', 'site_image'], true) ? (int) (self::$cfg->cover_img_size ?? 1920) : self::$cfg->stored_img_size;
                         $file->resizeImage(self::$cfg->img_typies, $dir, $item.self::$cfg->stored_img_type, $width);
                         // รูปเดิมที่เป็นนามสกุลอื่น (บันทึกก่อนเปลี่ยน stored_img_type) ไม่ใช้แล้ว
                         // ลบทิ้ง ไม่งั้นลบรูปใหม่ทีหลังแล้วรูปเก่าจะโผล่กลับมาแทน
@@ -2316,7 +2399,11 @@ class Controller extends ApiController
             }
 
             // Authorization for remove image
-            if (!ApiController::isSuperAdmin($login)) {
+            // รูปของหน้าลูกค้า: ผู้ที่อัปโหลดในหน้านั้นได้ลบได้ด้วย
+            $allowed = in_array($item, ['site_logo', 'site_image'], true)
+                ? ApiController::canModify($login, ['can_config'])
+                : ApiController::isSuperAdmin($login);
+            if (!$allowed) {
                 return $this->errorResponse('Permission required', 403);
             }
 

@@ -1,0 +1,163 @@
+<div class="card-groups site-settings">
+  <header>
+    <div>
+      <h1 class="icon-world" data-i18n>{LNG_Customer Pages}</h1>
+      <p data-i18n>{LNG_The look of the pages that your customers see. The back office does not change.}</p>
+    </div>
+    <div>
+      <a class="btn icon-world" href="knowledge" target="_blank" rel="noopener" data-i18n>{LNG_Open the customer pages}</a>
+    </div>
+  </header>
+  <div class="content-body site-settings-body">
+    <form data-form="siteSettings" action="api/index/settings/save" method="POST" data-ajax-submit="true" data-load-api="api/index/settings/site" data-on-load="initSiteSettings" autocomplete="off">
+      <fieldset>
+        <legend class="icon-brush" data-i18n>{LNG_Look}</legend>
+        <div class="site-settings-looks">
+          <label><input type="radio" name="site_look" value="a" data-attr="checked:site_look == 'a'"> <span data-i18n>{LNG_Look A: light, text in the middle}</span></label>
+          <label><input type="radio" name="site_look" value="b" data-attr="checked:site_look == 'b'"> <span data-i18n>{LNG_Look B: bold color, picture on the side}</span></label>
+        </div>
+        <div>
+          <label for="site_color" data-i18n>{LNG_Main color}</label>
+          <span class="form-control icon-color">
+            <input type="color" id="site_color" name="site_color" data-attr="value:site_color">
+          </span>
+          <div class="comment"><button type="button" class="site-settings-reset" data-theme-color data-i18n>{LNG_Use the theme color}</button></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="icon-edit" data-i18n>{LNG_Text and pictures}</legend>
+        <div>
+          <label for="site_name" data-i18n>{LNG_Name on the customer pages}</label>
+          <span class="form-control icon-world">
+            <input type="text" id="site_name" name="site_name" maxlength="100" data-attr="value:site_name">
+          </span>
+        </div>
+        <div>
+          <label for="site_logo" data-i18n>{LNG_Logo}</label>
+          <span class="form-control icon-image">
+            <input type="file" id="site_logo" name="site_logo" data-files="site_logo" data-preview="true" data-allow-remove-existing="true"
+                   data-action-url="api/index/settings/remove-site-logo" data-file-reference="url" accept="image/*">
+          </span>
+          <div class="comment" data-i18n>{LNG_Leave empty to use the logo in the general settings}</div>
+        </div>
+        <div>
+          <label for="site_heading" data-i18n>{LNG_Large text on the home page}</label>
+          <span class="form-control icon-edit">
+            <input type="text" id="site_heading" name="site_heading" maxlength="150" placeholder="{LNG_How can we help you?}" data-attr="value:site_heading">
+          </span>
+        </div>
+        <div>
+          <label for="site_text" data-i18n>{LNG_Small text on the home page}</label>
+          <span class="form-control icon-edit">
+            <textarea id="site_text" name="site_text" rows="2" maxlength="300" placeholder="{LNG_Search for an answer now, or send your problem to our staff}" data-text="site_text"></textarea>
+          </span>
+        </div>
+        <div>
+          <label for="site_image" data-i18n>{LNG_Home page picture}</label>
+          <span class="form-control icon-image">
+            <input type="file" id="site_image" name="site_image" data-files="site_image" data-preview="true" data-allow-remove-existing="true"
+                   data-action-url="api/index/settings/remove-site-image" data-file-reference="url" accept="image/*">
+          </span>
+          <div class="comment" data-i18n>{LNG_Shown behind the text in look A, and beside the text in look B}</div>
+        </div>
+        <div>
+          <label for="site_contact" data-i18n>{LNG_Contact details at the bottom}</label>
+          <span class="form-control icon-phone">
+            <textarea id="site_contact" name="site_contact" rows="3" maxlength="500" data-text="site_contact"></textarea>
+          </span>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="icon-list" data-i18n>{LNG_Show on the home page}</legend>
+        <div>
+          <input type="checkbox" class="switch" id="site_categories" name="site_categories" value="1" data-attr="checked:site_categories == 1">
+          <label for="site_categories" data-i18n>{LNG_Categories}</label>
+        </div>
+        <div>
+          <input type="checkbox" class="switch" id="site_popular" name="site_popular" value="1" data-attr="checked:site_popular == 1">
+          <label for="site_popular" data-i18n>{LNG_Popular articles}</label>
+        </div>
+        <div>
+          <input type="checkbox" class="switch" id="site_help" name="site_help" value="1" data-attr="checked:site_help == 1">
+          <label for="site_help" data-i18n>{LNG_Contact our staff box}</label>
+        </div>
+        <div data-if="chat_ready == 1">
+          <input type="checkbox" class="switch" id="site_chat" name="chat_enabled" value="1" data-attr="checked:chat_enabled == 1">
+          <label for="site_chat" data-i18n>{LNG_Chat button on the customer pages}</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="icon-link" data-i18n>{LNG_More menu links}</legend>
+        <div class="form-group">
+          <div class="width40">
+            <label for="site_link_text1"><span data-i18n>{LNG_Text of the link}</span> 1</label>
+            <span class="form-control icon-edit">
+              <input type="text" id="site_link_text1" name="site_link_text1" maxlength="50" data-attr="value:site_link_text1">
+            </span>
+          </div>
+          <div class="width60">
+            <label for="site_link_url1" data-i18n>{LNG_Link address}</label>
+            <span class="form-control icon-link">
+              <input type="text" id="site_link_url1" name="site_link_url1" maxlength="500" placeholder="https://" data-attr="value:site_link_url1">
+            </span>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="width40">
+            <label for="site_link_text2"><span data-i18n>{LNG_Text of the link}</span> 2</label>
+            <span class="form-control icon-edit">
+              <input type="text" id="site_link_text2" name="site_link_text2" maxlength="50" data-attr="value:site_link_text2">
+            </span>
+          </div>
+          <div class="width60">
+            <label for="site_link_url2" data-i18n>{LNG_Link address}</label>
+            <span class="form-control icon-link">
+              <input type="text" id="site_link_url2" name="site_link_url2" maxlength="500" placeholder="https://" data-attr="value:site_link_url2">
+            </span>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="width40">
+            <label for="site_link_text3"><span data-i18n>{LNG_Text of the link}</span> 3</label>
+            <span class="form-control icon-edit">
+              <input type="text" id="site_link_text3" name="site_link_text3" maxlength="50" data-attr="value:site_link_text3">
+            </span>
+          </div>
+          <div class="width60">
+            <label for="site_link_url3" data-i18n>{LNG_Link address}</label>
+            <span class="form-control icon-link">
+              <input type="text" id="site_link_url3" name="site_link_url3" maxlength="500" placeholder="https://" data-attr="value:site_link_url3">
+            </span>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="width40">
+            <label for="site_link_text4"><span data-i18n>{LNG_Text of the link}</span> 4</label>
+            <span class="form-control icon-edit">
+              <input type="text" id="site_link_text4" name="site_link_text4" maxlength="50" data-attr="value:site_link_text4">
+            </span>
+          </div>
+          <div class="width60">
+            <label for="site_link_url4" data-i18n>{LNG_Link address}</label>
+            <span class="form-control icon-link">
+              <input type="text" id="site_link_url4" name="site_link_url4" maxlength="500" placeholder="https://" data-attr="value:site_link_url4">
+            </span>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="submit">
+        <input type="hidden" name="module" value="site">
+        <button type="submit" class="btn btn-primary icon-save" data-i18n>{LNG_Save}</button>
+      </fieldset>
+    </form>
+    <aside class="site-settings-preview">
+      <div class="site-settings-screens">
+        <strong data-i18n>{LNG_Preview}</strong>
+        <button type="button" class="btn" data-screen="desktop" aria-pressed="true" data-i18n>{LNG_Computer}</button>
+        <button type="button" class="btn" data-screen="phone" aria-pressed="false" data-i18n>{LNG_Mobile phone}</button>
+      </div>
+      <div class="site-settings-stage"><iframe title="{LNG_Preview}"></iframe></div>
+      <small data-i18n>{LNG_Customers see the changes after you save}</small>
+    </aside>
+  </div>
+</div>

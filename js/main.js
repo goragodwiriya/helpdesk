@@ -379,7 +379,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         serviceWorkerPath: `${currentDir}service-worker.js`,
         scope: currentDir,
         // No cacheName: service-worker.js names its cache after the scope
-        notifyOnUpdate: true,
+        // เปิดเว็บครั้งแรกยังไม่มี service worker จึงไม่ใช่ "รุ่นใหม่" ที่ต้องแจ้ง
+        notifyOnUpdate: !!navigator.serviceWorker?.controller,
         // Each under the URL the page asks for: what index.php loads carries
         // ?v= (versionedUrl). The text fonts are inside now.core.min.css and
         // their .woff2 files (Now/dist/fonts/) are cached on first use by the

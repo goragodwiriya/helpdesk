@@ -69,7 +69,7 @@ class Model extends \Kotchasan\Model
                 'R.id',
                 'R.ticket_no',
                 'R.customer_id',
-                'C.name customer',
+                \Helpdesk\Inbound\Model::customerColumn(),
                 'R.agent_id',
                 'A.name agent',
                 'R.subject',
@@ -87,11 +87,16 @@ class Model extends \Kotchasan\Model
 
         if (!empty($params['search'])) {
             $keyword = '%'.$params['search'].'%';
-            $query->where([
+            $search = [
                 ['R.ticket_no', 'LIKE', $keyword],
                 ['R.subject', 'LIKE', $keyword],
                 ['C.name', 'LIKE', $keyword]
-            ], 'OR');
+            ];
+            if (\Helpdesk\Inbound\Model::ready()) {
+                $search[] = ['R.guest_name', 'LIKE', $keyword];
+                $search[] = ['R.guest_email', 'LIKE', $keyword];
+            }
+            $query->where($search, 'OR');
         }
 
         // Agent เห็นงานที่ตัวเองเป็นเจ้าของ หรือเคยตอบไว้ (ของเดิมนับจากการตอบเท่านั้น)

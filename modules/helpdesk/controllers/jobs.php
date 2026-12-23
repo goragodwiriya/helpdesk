@@ -197,13 +197,7 @@ class Controller extends \Gcms\Table
     {
         $result = [];
         foreach (\Helpdesk\Detail\Model::statusIdsOf($ids) as $helpdesk_id => $statusIds) {
-            $count = 0;
-            foreach ($statusIds as $status_id) {
-                $files = [];
-                \Kotchasan\File::listFiles(ROOT_PATH.DATA_FOLDER.'helpdesk/'.$status_id.'/', $files);
-                $count += count($files);
-            }
-            $result[$helpdesk_id] = $count;
+            $result[$helpdesk_id] = \Helpdesk\Attachment\Model::count($statusIds);
         }
 
         return $result;

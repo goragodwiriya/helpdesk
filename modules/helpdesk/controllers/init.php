@@ -60,6 +60,11 @@ class Controller extends \Gcms\Controller
             return $menus;
         }
 
+        // ย้ายไฟล์แนบของรุ่นก่อนไปที่เก็บใหม่ ตั้งแต่ครั้งแรกที่มีคนเข้าระบบหลังอัปเดต
+        if (is_dir(ROOT_PATH.DATA_FOLDER.'helpdesk')) {
+            \Helpdesk\Attachment\Model::folder();
+        }
+
         $children = [
             [
                 'title' => '{LNG_Create ticket}',
@@ -101,7 +106,7 @@ class Controller extends \Gcms\Controller
                 $settings[] = [
                     'title' => $label,
                     'url' => '/helpdesk-categories?type='.$type,
-                    'icon' => $type === 'category' ? 'icon-subcategory' : 'icon-star0'
+                    'icon' => in_array($type, ['category', 'knowledge'], true) ? 'icon-subcategory' : 'icon-star0'
                 ];
             }
         }

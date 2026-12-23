@@ -1,0 +1,533 @@
+/**
+ * modules/site/styles.css
+ *
+ * หน้าเว็บฝั่งลูกค้า ทุกคลาสขึ้นต้นด้วย site-
+ * look-a = พื้นอ่อน ข้อความกลางจอ, look-b = สีหลักเต็มแถบ มีรูปด้านข้าง
+ * --site-color และ --site-on มาจาก modules/site/admin.js
+ */
+.site {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--color-background, #fff);
+  color: var(--color-text);
+}
+.site:not(.is-ready) {
+  visibility: hidden;
+}
+.site [hidden] {
+  display: none !important;
+}
+.site h1,
+.site h2,
+.site h3 {
+  font-family: 'Kanit', sans-serif;
+}
+.site-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  box-sizing: border-box;
+}
+.site :focus-visible {
+  outline: 3px solid #ffb703;
+  outline-offset: 2px;
+}
+/* ---------- แถบบน ---------- */
+.site-top .site-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  min-height: 68px;
+}
+.site-top a {
+  color: inherit;
+  text-decoration: none;
+}
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.site-logo {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: center / contain no-repeat;
+}
+.site-logo.icon-support {
+  border-radius: 10px;
+  background-color: var(--site-color);
+  color: var(--site-on);
+}
+.site-logo::before {
+  margin: 0;
+}
+.site-links {
+  display: flex;
+  flex: 1;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.site-links a {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  white-space: nowrap;
+}
+.site-links-new {
+  display: none !important;
+}
+.site-links a:hover,
+.site-links a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+.site-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+.site-lang {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.site .site-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 1.1rem;
+  border-radius: 9px;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.site .site-button:hover {
+  background: var(--color-primary-hover);
+}
+.site-account {
+  position: relative;
+}
+.site-account summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+.site-account summary::-webkit-details-marker {
+  display: none;
+}
+.site-account img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.site-account summary span {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.site-account > div {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  min-width: 190px;
+  padding: 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-background, #fff);
+  color: var(--color-text);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+}
+.site-account > div a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 6px;
+}
+.site-account > div a:hover {
+  background: var(--color-surface);
+}
+/* ---------- ช่องค้นหา ---------- */
+.site-hero h1 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.85rem, 4.2vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.site-hero p {
+  margin: 0.5rem 0 1.5rem;
+  font-size: 1.1rem;
+}
+.site-search {
+  display: flex;
+  gap: 0.5rem;
+}
+.site-search input {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  padding: 0 1.15rem;
+  border: 0;
+  border-radius: 9px;
+  background: var(--color-background, #fff);
+  color: var(--color-text);
+  font-size: 1.05rem;
+  box-sizing: border-box;
+}
+.site .site-search button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 54px;
+  line-height: 1;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: 9px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.site-search button:hover {
+  background: var(--color-primary-hover);
+}
+.site.is-page .site-hero,
+.site.is-reading .site-hero h1,
+.site.is-reading .site-hero p,
+.site.is-reading .site-art,
+.site.look-a .site-art {
+  display: none;
+}
+.site-main {
+  flex: 1;
+  padding-top: 2.25rem;
+  padding-bottom: 3.5rem;
+}
+.site-foot {
+  padding: 1.75rem 0;
+  background: #1b2130;
+  color: #dfe3ec;
+}
+.site-foot .site-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 2rem;
+}
+.site-foot p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/* ---------- แบบ A ---------- */
+.site.look-a .site-top {
+  border-bottom: 1px solid var(--color-border);
+}
+.site.look-a .site-hero {
+  padding: 1.35rem 0;
+  background: color-mix(in srgb, var(--site-color) 9%, var(--color-background, #fff));
+}
+.site.look-a.is-home .site-hero {
+  padding: 3.75rem 0 4rem;
+  text-align: center;
+}
+.site.look-a.is-home.has-image .site-hero {
+  background: linear-gradient(color-mix(in srgb, var(--color-background, #fff) 84%, transparent), color-mix(in srgb, var(--color-background, #fff) 84%, transparent)), var(--site-image) center / cover;
+}
+.site.look-a .site-search {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 99px;
+  background: var(--color-background, #fff);
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--site-color) 20%, transparent);
+}
+.site.look-a .site-search input,
+.site.look-a .site-search button {
+  height: 48px;
+  border-radius: 99px;
+}
+.site.look-a.is-home .knowledge-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: 0 2.75rem;
+}
+/* ---------- แบบ B ---------- */
+.site.look-b .site-top,
+.site.look-b .site-hero {
+  background: var(--site-color);
+  color: var(--site-on);
+}
+.site.look-b .site-logo.icon-support {
+  background-color: #fff;
+  color: var(--color-primary);
+}
+.site.look-b .site-top .site-button {
+  background: #fff;
+  color: var(--color-primary);
+}
+.site.look-b .site-hero {
+  padding: 0.6rem 0 1.6rem;
+}
+.site.look-b.is-home .site-hero {
+  padding: 1.75rem 0 3rem;
+}
+.site.look-b.is-home:not(.no-categories):has(.knowledge-categories a) .site-hero {
+  padding-bottom: 6rem;
+}
+.site.look-b.is-home .site-hero .site-wrap {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 2.25rem;
+  align-items: center;
+}
+.site.look-b .site-search button {
+  background: #1b2130;
+}
+.site-art svg {
+  display: block;
+  width: 100%;
+  max-height: 270px;
+}
+.site-art img {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  border-radius: 16px;
+  object-fit: cover;
+}
+.site.look-b.is-home .knowledge-home h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.site.look-b.is-home .knowledge-categories {
+  position: relative;
+  gap: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  margin-top: -5.4rem;
+  border-radius: 14px;
+  background: var(--color-background, #fff);
+  box-shadow: 0 10px 30px rgba(27, 33, 48, 0.15);
+  overflow: hidden;
+}
+.site.look-b.is-home .knowledge-categories a {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 1px 1px 0 var(--color-border);
+}
+.site.look-b.is-home .knowledge-categories a:hover strong {
+  color: var(--color-primary);
+}
+.site.look-b.is-home:not(.no-help) .knowledge-columns:has(> .knowledge-help) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 2.75rem;
+  align-items: start;
+}
+.site.look-b .knowledge-help {
+  border: 2px solid var(--color-primary);
+  background: none;
+}
+.site.look-b.is-home .knowledge-help {
+  display: grid;
+  margin-top: 0;
+}
+/* ---------- ส่วนที่ปิดไว้ในหน้าตั้งค่า ---------- */
+.site.is-home.no-categories .knowledge-home,
+.site.is-home.no-popular .knowledge-articles,
+.site.no-help .knowledge-help {
+  display: none !important;
+}
+.site.look-b.is-home.no-popular:not(.no-help) .knowledge-columns:has(> .knowledge-help) {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* ปุ่มเดียวกับในแถบบน */
+.site.is-page .card-groups > header a[href^="/helpdesk-receive"] {
+  display: none;
+}
+/* ---------- กล่องแชตใช้สีเดียวกับหน้าลูกค้า ---------- */
+.site-body .chat-widget {
+  --cw-header-bg: var(--color-primary);
+  --cw-title: #fff;
+  --cw-close-fg: #fff;
+  --cw-close-fg-hover: #fff;
+}
+.site-body .chat-widget__toggle {
+  background: var(--color-primary);
+}
+.site-chat-sample {
+  display: none;
+}
+.site.is-preview:not(.no-chat) .site-chat-sample {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 1.25rem;
+  border-radius: 99px;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+/* ---------- จอแคบ ---------- */
+@media (max-width: 820px) {
+  .site-top .site-wrap {
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    min-height: 60px;
+  }
+  .site-brand {
+    flex: 1;
+  }
+  .site-links {
+    order: 3;
+    flex: 1 0 100%;
+    margin: 0 -0.75rem;
+  }
+  .site-links:has(> .site-links-home:only-child),
+  .site-links-home,
+  .site .site-button[data-site-show="customer"],
+  .site-account summary span {
+    display: none !important;
+  }
+  .site-links .site-links-new {
+    display: flex !important;
+  }
+  .site-user {
+    gap: 0.6rem;
+  }
+  .site.look-b.is-home .site-hero .site-wrap,
+  .site.look-b.is-home:not(.no-help) .knowledge-columns:has(> .knowledge-help) {
+    display: block;
+  }
+  .site.look-b.is-home .knowledge-help {
+    margin-top: 2rem;
+  }
+  .site.look-b .site-art {
+    display: none;
+  }
+  .site.look-a.is-home .site-hero {
+    padding: 2.25rem 0 2.5rem;
+  }
+  .site-search button {
+    padding: 0 1rem;
+  }
+}
+@media (max-width: 480px) {
+  .site-brand {
+    font-size: 1rem;
+  }
+  .site.look-b.is-home .knowledge-categories {
+    grid-template-columns: 1fr 1fr;
+  }
+  .site.look-b.is-home .knowledge-categories a:last-of-type:nth-of-type(odd) {
+    grid-column: 1 / -1;
+  }
+}
+/* ---------- หน้าตั้งค่าในหลังบ้าน ---------- */
+.site-settings-body {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.site-settings-preview {
+  position: sticky;
+  top: calc(var(--topbar-height, 78px) + 1rem);
+}
+.site-settings-screens {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.site-settings-screens strong {
+  margin-right: auto;
+}
+.site-settings-screens [aria-pressed="true"] {
+  background: var(--color-primary);
+  color: #fff;
+}
+.site-settings-stage {
+  height: calc(100vh - 230px);
+  min-height: 420px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.site-settings-stage iframe {
+  display: block;
+  border: 0;
+  background: #fff;
+  transform-origin: 0 0;
+}
+.site-settings-stage.is-phone iframe {
+  margin: 0 auto;
+  transform-origin: 50% 0;
+}
+.site-settings-looks {
+  display: grid;
+  gap: 0.25rem;
+}
+.site-settings-looks label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.site-settings-reset {
+  border: 0;
+  padding: 0.35rem 0;
+  background: none;
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (max-width: 1100px) {
+  .site-settings-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site-settings-preview {
+    position: static;
+  }
+}

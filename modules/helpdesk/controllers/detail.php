@@ -78,7 +78,8 @@ class Controller extends ApiController
                 $replies[] = [
                     'id' => (int) $item->id,
                     'helpdesk_id' => (int) $item->helpdesk_id,
-                    'name' => (string) $item->name,
+                    // ข้อความทางอีเมลของผู้แจ้งที่ไม่ใช่สมาชิก และข้อความของระบบ ไม่มีผู้เขียนในตาราง user
+                    'name' => (int) $item->agent_id > 0 || (int) $item->member_id > 0 ? (string) $item->name : (empty($item->private) ? (string) $index->customer : Language::get('System')),
                     'comment' => \Helpdesk\Text\Model::highlighter($item->comment),
                     'created_at' => $item->created_at,
                     'time_ago' => \Helpdesk\Text\Model::timeAgo($item->created_at),
@@ -86,7 +87,7 @@ class Controller extends ApiController
                     'is_private' => (int) $item->private,
                     'avatar' => ApiController::getAvatarUrl((int) $item->agent_id > 0 ? $item->agent_id : $item->member_id),
                     'initials' => preg_match('/^.{1,2}/u', (string) $item->name, $m) ? $m[0] : '?',
-                    'files' => \Helpdesk\Receive\Controller::attachments($item->id),
+                    'files' => \Helpdesk\Attachment\Model::files($item->id),
                     // ลบได้เฉพาะเจ้าของข้อความ หรือผู้ดูแล และต้องยังไม่ปิดงาน
                     'can_delete' => !$isClosed && ($canManage || (int) $item->agent_id === (int) $login->id || (int) $item->member_id === (int) $login->id) ? 1 : 0
                 ];
@@ -99,6 +100,7 @@ class Controller extends ApiController
                 'detail' => \Helpdesk\Text\Model::highlighter($index->detail),
                 'customer' => (string) $index->customer,
                 'customer_id' => (int) $index->customer_id,
+                'customer_email' => (string) ($index->guest_email ?? ''),
                 'customer_phone' => (string) $index->customer_phone,
                 'customer_status' => (int) $index->customer_status,
                 'avatar' => ApiController::getAvatarUrl($index->customer_id),
@@ -118,10 +120,11 @@ class Controller extends ApiController
                 'is_closed' => $isClosed ? 1 : 0,
                 'is_agent' => $isAgent ? 1 : 0,
                 'can_manage' => $canManage ? 1 : 0,
+                'can_write_article' => $isAgent && $isClosed && \Knowledge\Article\Model::ready() ? 1 : 0,
                 'can_edit' => $isAgent || (!$isClosed && $isOwner && !Model::hasReply($index->id, $index->status_id)) ? 1 : 0,
                 'accept' => '.'.implode(',.', self::$cfg->helpdesk_img_typies),
                 'file_types' => implode(', ', self::$cfg->helpdesk_img_typies),
-                'files' => \Helpdesk\Receive\Controller::attachments($index->status_id),
+                'files' => \Helpdesk\Attachment\Model::files($index->status_id),
                 'replies' => $replies,
                 'reply_count' => count($replies)
             ];
@@ -184,7 +187,7 @@ class Controller extends ApiController
             $db = \Kotchasan\DB::create();
             $status_id = Model::nextId();
             $uploadErrors = [];
-            \Download\Upload\Model::execute($uploadErrors, $request, $status_id, 'helpdesk', self::$cfg->helpdesk_img_typies, 0, self::$cfg->helpdesk_w);
+            \Helpdesk\Attachment\Model::upload($uploadErrors, $request, $status_id);
             if (!empty($uploadErrors)) {
                 return $this->formErrorResponse($uploadErrors, 400);
             }
@@ -325,15 +328,14 @@ class Controller extends ApiController
             }
 
             // ไฟล์ต้องอยู่ในโฟลเดอร์ของข้อความที่อยู่ใน Ticket นี้เท่านั้น
-            $name = basename($request->post('url')->url());
             $status_id = $request->post('status_id')->toInt();
-            if ($name === '' || !in_array($status_id, Model::statusIds($index->id), true)) {
+            $file = in_array($status_id, Model::statusIds($index->id), true)
+                ? \Helpdesk\Attachment\Model::find($status_id, $request->post('url')->toString())
+                : null;
+            if ($file === null) {
                 return $this->errorResponse('No data available', 404);
             }
-            $file = ROOT_PATH.DATA_FOLDER.'helpdesk/'.$status_id.'/'.$name;
-            if (!is_file($file)) {
-                return $this->errorResponse('No data available', 404);
-            }
+            $name = basename($file);
             unlink($file);
             \Index\Log\Model::add($index->id, 'helpdesk', 'Delete', 'Remove attachment : '.$name, $login->id);
 

@@ -1,0 +1,45 @@
+<div class="card-groups">
+  <header>
+    <div>
+      <h1 class="icon-book" data-i18n>{LNG_Manage articles}</h1>
+      <p data-i18n>{LNG_Knowledge base}</p>
+    </div>
+    <div>
+      <a class="btn btn-info icon-search" href="/knowledge" data-i18n>{LNG_Read articles}</a>
+      <a class="btn btn-primary icon-new" href="/knowledge-write?id=0" data-i18n>{LNG_Write an article}</a>
+    </div>
+  </header>
+  <div class="content-body">
+    <div class="tablebody">
+      <table class="table border fullwidth" data-table="knowledgeArticles" data-source="api/knowledge/articles"
+             data-default-sort="updated_at desc" data-page-size="25" data-search-columns="topic" data-search-placeholder="{LNG_Search}..."
+             data-action-url="api/knowledge/articles/action"
+             data-row-actions='{
+                "edit": {
+                  "title": "Edit",
+                  "className": "btn btn-success icon-edit notext",
+                  "condition": "can_edit == 1"
+                },
+                "delete": {
+                  "title": "Delete",
+                  "className": "btn btn-danger icon-delete notext",
+                  "confirm": "You want to delete ?",
+                  "condition": "can_edit == 1"
+                }
+              }'>
+        <thead>
+          <tr>
+            <th data-field="topic" data-sort="topic" data-formatter="formatKnowledgeTopic" data-i18n>{LNG_Topic}</th>
+            <th data-field="category" data-filter="true" data-type="select" data-show-all="true" data-all-value="" data-hidden="true" data-i18n>{LNG_Category}</th>
+            <th data-field="status" data-sort="status" data-filter="true" data-type="select" data-show-all="true" data-all-value="" data-formatter="formatKnowledgeStatus" data-i18n>{LNG_Status}</th>
+            <th data-field="views" data-sort="views" class="center" data-cell-class="center" data-i18n>{LNG_Views}</th>
+            <th data-field="helpful" data-sort="helpful" class="center" data-cell-class="center" data-i18n>{LNG_Helped}</th>
+            <th data-field="unhelpful" class="center" data-cell-class="center" data-i18n>{LNG_Did not help}</th>
+            <th data-field="updated_at" data-sort="updated_at" data-format="datetime" data-cell-class="nowrap" data-i18n>{LNG_Updated}</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>

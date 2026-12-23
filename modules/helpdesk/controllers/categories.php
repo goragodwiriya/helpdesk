@@ -121,8 +121,8 @@ class Controller extends ApiController
                 $items[$category_id] = [
                     'category_id' => $category_id,
                     'topic' => $topic,
-                    // ชนิด category ไม่มีคอลัมน์สีในตาราง จึงเก็บเป็น null
-                    'color' => $type === 'category' ? null : (isset($colors[$key]) ? $colors[$key] : ''),
+                    // ชนิด category และ knowledge ไม่มีคอลัมน์สีในตาราง จึงเก็บเป็น null
+                    'color' => in_array($type, ['category', 'knowledge'], true) ? null : (isset($colors[$key]) ? $colors[$key] : ''),
                     'is_active' => !empty($actives[$key]) ? 1 : 0
                 ];
             }

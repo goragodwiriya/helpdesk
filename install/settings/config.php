@@ -1,7 +1,7 @@
 <?php
 /* config.php */
 return [
-    'version' => '7.0.4',
+    'version' => '7.0.9',
     'web_title' => 'Now.js',
     'web_description' => 'Admin Framework by Now.js',
     'timezone' => 'Asia/Bangkok',
@@ -14,5 +14,19 @@ return [
     'helpdesk_reopened_status' => 6,
     'helpdesk_sla_days' => 0,
     'helpdesk_mail_user' => '',
-    'helpdesk_mail_agent' => ''
+    'helpdesk_mail_agent' => '',
+    'helpdesk_inbox' => 0,
+    'helpdesk_inbox_new' => 0,
+    'helpdesk_inbox_address' => '',
+    'helpdesk_inbox_host' => '',
+    'helpdesk_inbox_port' => 993,
+    'helpdesk_inbox_security' => 'ssl',
+    'helpdesk_inbox_username' => '',
+    'helpdesk_inbox_password' => '',
+    'helpdesk_inbox_folder' => 'INBOX',
+    'knowledge_ready' => 1,
+    'chat_enabled' => 0,
+    'chat_ai' => 0,
+    'chat_ai_daily' => 200,
+    'chat_ai_visitor' => 20
 ];

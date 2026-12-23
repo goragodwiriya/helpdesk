@@ -23,6 +23,8 @@ CREATE TABLE `{prefix}_helpdesk` (
 `due_date` date DEFAULT NULL,
 `created_at` datetime NOT NULL,
 `updated_at` datetime DEFAULT NULL,
+`guest_name` varchar(100) NOT NULL DEFAULT '',
+`guest_email` varchar(190) NOT NULL DEFAULT '',
 PRIMARY KEY (`id`),
 UNIQUE KEY `ticket_no` (`ticket_no`),
 KEY `customer_id` (`customer_id`),
@@ -41,4 +43,23 @@ CREATE TABLE `{prefix}_helpdesk_status` (
 PRIMARY KEY (`id`),
 KEY `helpdesk_id` (`helpdesk_id`),
 KEY `agent_id` (`agent_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE `{prefix}_helpdesk_mail` (
+`id` int(11) NOT NULL AUTO_INCREMENT,
+`mailbox` char(40) NOT NULL,
+`uid_validity` bigint(20) NOT NULL DEFAULT 0,
+`uid` bigint(20) NOT NULL DEFAULT 0,
+`message_key` char(64) DEFAULT NULL,
+`attempts` tinyint(2) NOT NULL DEFAULT 0,
+`result` varchar(20) NOT NULL,
+`sender` varchar(190) NOT NULL DEFAULT '',
+`subject` varchar(150) NOT NULL DEFAULT '',
+`helpdesk_id` int(11) NOT NULL DEFAULT 0,
+`status_id` int(11) NOT NULL DEFAULT 0,
+`created_at` datetime NOT NULL,
+PRIMARY KEY (`id`),
+UNIQUE KEY `uid` (`mailbox`,`uid_validity`,`uid`),
+UNIQUE KEY `message_key` (`message_key`),
+KEY `helpdesk_id` (`helpdesk_id`),
+KEY `sender` (`sender`,`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

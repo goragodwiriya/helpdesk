@@ -1,0 +1,44 @@
+<div class="knowledge-page" data-component="api" data-endpoint="api/knowledge/index/get" data-url-params="true" data-url-params-fields="q,category,page" data-pagination="false">
+  <section class="knowledge-home" data-if="data.categories.length > 0">
+    <h2 data-i18n>{LNG_Choose a category}</h2>
+    <div class="knowledge-categories" data-for="item in data.categories">
+      <template>
+        <a class="icon-folder" data-attr="href:'/knowledge?category=' + item.category"><span><strong data-text="item.topic"></strong> <small data-text="item.count + ' {LNG_article(s)}'" data-i18n></small></span></a>
+      </template>
+    </div>
+  </section>
+  <div class="knowledge-columns">
+    <section class="knowledge-articles">
+      <h2 data-if="data.is_home == 1 && data.total > 0" data-i18n>{LNG_Popular articles}</h2>
+      <h1 data-if="data.is_search == 1 && data.total > 0" data-text="'{LNG_Search results} (' + data.total + ')'" data-i18n></h1>
+      <h1 data-if="data.is_search == 0 && data.category_topic != ''" data-text="data.category_topic"></h1>
+      <div class="knowledge-list" data-for="item in data.items">
+        <template>
+          <a data-attr="href:'/knowledge-article?id=' + item.id">
+            <strong data-text="item.topic"></strong>
+            <span data-text="item.excerpt"></span>
+            <small data-text="item.category_topic"></small>
+          </a>
+        </template>
+      </div>
+      <div data-if="data.total == 0">
+        <h2 data-if="data.is_search == 1" data-i18n>{LNG_No articles match your search}</h2>
+        <h2 data-if="data.is_search != 1" data-i18n>{LNG_There are no articles yet}</h2>
+        <p data-if="data.is_search == 1" data-i18n>{LNG_Try other words, or open a ticket and our staff will help you.}</p>
+        <p><a class="btn btn-primary icon-write" href="/helpdesk-receive?id=0" data-i18n>{LNG_Create ticket}</a></p>
+      </div>
+      <div class="knowledge-pages">
+        <span><a class="btn" data-if="data.prev_url != ''" data-attr="href:data.prev_url" data-i18n>{LNG_Previous page}</a></span>
+        <span><a class="btn" data-if="data.next_url != ''" data-attr="href:data.next_url" data-i18n>{LNG_Next page}</a></span>
+      </div>
+      <p data-if="data.is_home != 1"><a class="icon-arrow-left" href="/knowledge" data-i18n>{LNG_All articles}</a></p>
+    </section>
+    <aside class="knowledge-help" data-if="data.total > 0">
+      <div>
+        <h2 data-i18n>{LNG_Still need help?}</h2>
+        <p data-i18n>{LNG_Send your problem to our staff and follow the answer here.}</p>
+      </div>
+      <a class="btn btn-primary icon-write" href="/helpdesk-receive?id=0" data-i18n>{LNG_Create ticket}</a>
+    </aside>
+  </div>
+</div>

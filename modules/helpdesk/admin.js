@@ -48,6 +48,14 @@ EventManager.on('router:initialized', () => {
     title: '{LNG_Module Settings} {LNG_Helpdesk}',
     requireAuth: true
   });
+
+  // ปุ่มในอีเมลของผู้แจ้ง เปิดได้โดยไม่ต้องเข้าระบบ
+  RouterManager.register('/helpdesk-answer', {
+    template: 'helpdesk/answer.html',
+    title: '{LNG_Helpdesk}',
+    requireAuth: false,
+    layout: false
+  });
 });
 
 /**

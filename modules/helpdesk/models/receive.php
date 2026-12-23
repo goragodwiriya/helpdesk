@@ -62,7 +62,7 @@ class Model extends \Kotchasan\Model
      * บันทึก Ticket ใหม่ คืนค่า [helpdesk_id, status_id]
      *
      * @param array $save ข้อมูลของ Ticket
-     * @param int $status_id ID ของข้อความแรกที่จองไว้ล่วงหน้า (ใช้เป็นโฟลเดอร์ไฟล์แนบ)
+     * @param int $status_id ID ของข้อความแรกที่จองไว้ล่วงหน้า (ใช้เป็นโฟลเดอร์ไฟล์แนบ) 0 = ให้ฐานข้อมูลออกเลข
      *
      * @return array
      */
@@ -70,8 +70,8 @@ class Model extends \Kotchasan\Model
     {
         $db = \Kotchasan\DB::create();
         $helpdesk_id = $db->insert('helpdesk', $save);
-        $db->insert('helpdesk_status', [
-            'id' => $status_id,
+        $status = $status_id > 0 ? ['id' => $status_id] : [];
+        $id = $db->insert('helpdesk_status', $status + [
             'helpdesk_id' => $helpdesk_id,
             'comment' => '',
             'agent_id' => 0,
@@ -80,7 +80,7 @@ class Model extends \Kotchasan\Model
             'private' => 0
         ]);
 
-        return [$helpdesk_id, $status_id];
+        return [$helpdesk_id, $status_id > 0 ? $status_id : (int) $id];
     }
 
     /**

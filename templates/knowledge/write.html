@@ -1,0 +1,67 @@
+<form data-form="knowledgeWrite" action="api/knowledge/write/save" method="post" data-ajax-submit="true" data-load-api="api/knowledge/write/get"
+      data-load-query-params="true" data-on-load="initKnowledgeWrite" autocomplete="off">
+  <div class="card-groups">
+    <header>
+      <div>
+        <h1 class="icon-book" data-i18n>{LNG_Write an article}</h1>
+        <p data-if="ticket_no != ''" data-text="'{LNG_From ticket} #' + ticket_no" data-i18n></p>
+      </div>
+      <div>
+        <a class="btn icon-search" data-if="id > 0" data-attr="href:'/knowledge-article?id=' + id" data-i18n>{LNG_View}</a>
+        <a class="btn icon-arrow-left" href="/knowledge-articles" data-i18n>{LNG_Manage articles}</a>
+      </div>
+    </header>
+    <div class="content-body">
+      <fieldset data-if="has_reference == 1">
+        <legend class="icon-support" data-i18n>{LNG_Conversation in the ticket}</legend>
+        <div class="comment" data-i18n>{LNG_For reference only, this is not saved in the article. Names, addresses and phone numbers found in the answers were replaced with […], please read the draft again before publishing.}</div>
+        <div class="knowledge-reference" data-for="item in reference">
+          <template>
+            <div><strong data-text="item.is_agent == 1 ? '{LNG_Agent}' : '{LNG_Customer}'" data-i18n></strong><span data-text="item.text"></span></div>
+          </template>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="icon-edit" data-i18n>{LNG_Article}</legend>
+        <div>
+          <label for="knowledge_topic" data-i18n>{LNG_Topic}</label>
+          <span class="form-control icon-edit">
+            <input type="text" id="knowledge_topic" name="topic" maxlength="190" data-attr="value:topic" required>
+          </span>
+          <div class="comment" data-i18n>{LNG_Use the words that customers would type when they search.}</div>
+        </div>
+        <div class="form-group">
+          <div class="width50">
+            <label for="knowledge_category" data-i18n>{LNG_Category}</label>
+            <span class="form-control icon-subcategory">
+              <select id="knowledge_category" name="category" data-options-key="category" data-attr="value:category" required></select>
+            </span>
+          </div>
+          <div class="width50">
+            <label for="knowledge_status" data-i18n>{LNG_Status}</label>
+            <span class="form-control icon-star0">
+              <select id="knowledge_status" name="status" data-options-key="status" data-attr="value:status"></select>
+            </span>
+          </div>
+        </div>
+        <div class="comment" data-if="can_publish != 1" data-i18n>{LNG_This is saved as a draft that only staff can see. A helpdesk manager can publish it.}</div>
+        <div>
+          <label for="knowledge_keywords" data-i18n>{LNG_Other search words}</label>
+          <span class="form-control icon-search">
+            <input type="text" id="knowledge_keywords" name="keywords" maxlength="255" data-attr="value:keywords">
+          </span>
+          <div class="comment" data-i18n>{LNG_Other names or spellings, not shown in the article.}</div>
+        </div>
+        <div>
+          <label for="knowledge_detail" data-i18n>{LNG_Detail}</label>
+          <textarea id="knowledge_detail" name="detail" rows="16" data-text="detail"></textarea>
+        </div>
+      </fieldset>
+      <fieldset class="submit">
+        <button type="submit" class="btn btn-primary icon-save" data-i18n>{LNG_Save}</button>
+        <input type="hidden" name="id" data-attr="value:id">
+        <input type="hidden" name="helpdesk_id" data-attr="value:helpdesk_id">
+      </fieldset>
+    </div>
+  </div>
+</form>
