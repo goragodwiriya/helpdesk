@@ -66,6 +66,14 @@
 วางไฟล์เวอร์ชันใหม่ทับ (เก็บ `settings/` และ `datas/` ไว้) แล้วเปิด `/install/` อีกครั้ง
 ตัวติดตั้งจะตรวจเวอร์ชันและปรับโครงสร้างฐานข้อมูลให้อัตโนมัติ
 
+หลังวางไฟล์ใหม่ **ให้เข้าระบบหนึ่งครั้ง** ระบบจะย้ายไฟล์แนบจาก `datas/helpdesk/` ไป `datas/helpdesk-<รหัส>/`
+แล้วตรวจว่าไม่มีโฟลเดอร์ `datas/helpdesk/` เหลืออยู่ ถ้ายังมี แปลว่าเว็บเซิร์ฟเวอร์เขียนโฟลเดอร์ `datas/` ไม่ได้ ให้แก้สิทธิ์แล้วเข้าระบบใหม่
+เว็บที่ใช้ nginx ควรเพิ่มกฎนี้ในค่ากำหนดของเว็บ (nginx ไม่อ่าน `.htaccess`)
+
+```nginx
+location ~ ^/datas/(helpdesk(-[0-9a-f]+)?|(.+/)?(cache|logs))/ { deny all; }
+```
+
 มีสคริปต์ CLI สำหรับงานดูแลระบบใน `install/` เช่น `cli-upgrade.php`, `cli-verify.php`, `cli-language.php`
 
 ## การตั้งค่า
@@ -103,7 +111,7 @@
 ├── language/              # ไฟล์ภาษา (th/en)
 ├── install/               # ตัวติดตั้ง/อัปเกรด + SQL schema
 ├── settings/              # ค่ากำหนด (สร้างตอนติดตั้ง)
-├── datas/                 # ไฟล์ที่ผู้ใช้อัปโหลด (datas/helpdesk/<id>/)
+├── datas/                 # ไฟล์ที่ผู้ใช้อัปโหลด (datas/helpdesk-<รหัส>/<id>/)
 ├── line/ telegram/ Thaibluksms/   # ตัวเชื่อมต่อภายนอก
 └── manifest.json, service-worker.js   # PWA
 ```

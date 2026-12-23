@@ -20,7 +20,8 @@ use Kotchasan\Validator;
  *
  * ผู้รับเหมือนระบบเดิมทุกประการ
  * - เปิด Ticket ใหม่ : ผู้แจ้ง, แอดมิน, หัวหน้า Agent และ Agent ทุกคน
- * - ตอบ Ticket      : ผู้แจ้ง, Agent ที่เคยตอบ, แอดมิน และหัวหน้า Agent
+ * - ตอบ Ticket      : ผู้แจ้ง, เจ้าของงาน, Agent ที่เคยตอบ, แอดมิน และหัวหน้า Agent
+ *                     (ยังไม่มีผู้รับผิดชอบ ส่งให้ Agent ทุกคน)
  * ข้อความที่ทำเครื่องหมาย Private จะไม่ถูกส่งให้ผู้แจ้ง
  *
  * @author Goragod Wiriya <admin@goragod.com>
@@ -35,10 +36,11 @@ class Model extends \Kotchasan\KBase
      * @param int $id ID ของ Ticket
      * @param int $status_id ID ของข้อความที่เพิ่งบันทึก
      * @param int $private 1 = ข้อความภายใน ไม่ส่งให้ผู้แจ้ง
+     * @param bool $isNew true = เพิ่งเปิด Ticket, false = ตอบกลับ (ดูจากสถานะไม่ได้ ตอบแล้วสถานะอาจยังเป็นสถานะแรก)
      *
      * @return string
      */
-    public static function send($id, $status_id, $private = 0)
+    public static function send($id, $status_id, $private = 0, $isNew = false)
     {
         $order = \Kotchasan\Model::createQuery()
             ->select(
@@ -51,7 +53,9 @@ class Model extends \Kotchasan\KBase
                 'R.status',
                 'R.created_at',
                 'R.customer_id',
+                'R.agent_id owner_id',
                 'S.comment',
+                'S.agent_id author_id',
                 Sql::GROUP_CONCAT('A.agent_id', 'agents', ',', true)
             )
             ->from('helpdesk R')
@@ -65,7 +69,6 @@ class Model extends \Kotchasan\KBase
             return Language::get('No data available');
         }
 
-        $isNew = (int) $order->status === (int) self::$cfg->helpdesk_first_status;
         $statuses = \Helpdesk\Category\Model::map('ticketstatus', false);
         $priorities = \Helpdesk\Category\Model::map('ticketpriority', false);
         $categories = \Helpdesk\Category\Model::map('category', false);
@@ -83,12 +86,19 @@ class Model extends \Kotchasan\KBase
             ];
         } else {
             $agents = array_filter(array_map('intval', explode(',', (string) $order->agents)));
+            if (!empty($order->owner_id)) {
+                $agents[] = (int) $order->owner_id;
+            }
+            $unassigned = empty($agents);
             $agents[] = (int) $order->customer_id;
             $where = [
                 ['id', array_values(array_unique($agents))],
                 ['status', 1],
                 ['permission', 'LIKE', '%,can_manage_helpdesk,%']
             ];
+            if ($unassigned) {
+                $where[] = ['permission', 'LIKE', '%,helpdesk_agent,%'];
+            }
         }
 
         $customer = '';
@@ -128,7 +138,8 @@ class Model extends \Kotchasan\KBase
             }
         }
 
-        $message = $isNew ? $order->detail : $order->comment;
+        // ข้อความเก็บแบบ textarea() (เช่น $ เป็น &#36;) แปลงกลับก่อนส่ง
+        $message = \Kotchasan\Text::untextarea($isNew ? $order->detail : $order->comment);
         $status_text = \Helpdesk\Category\Model::topicOf($statuses, $order->status);
         $status_color = \Helpdesk\Category\Model::colorOf($statuses, $order->status);
         $url = WEB_URL.'helpdesk-detail?id='.$order->id;
@@ -195,12 +206,18 @@ class Model extends \Kotchasan\KBase
                 'STATUS' => $status_text,
                 'STATUS_COLOR' => $status_color,
                 'MESSAGE' => nl2br(htmlspecialchars((string) $message, ENT_QUOTES, 'UTF-8')),
-                'URL' => $url
+                'URL' => $url,
+                'ACTIONS' => ''
             ];
 
             if (Validator::email($mailto)) {
                 $variables['INTRO'] = self::intro('helpdesk_mail_user', 'Your ticket has been updated.');
-                $err = \Kotchasan\Email::send($customer.'<'.$mailto.'>', self::$cfg->noreply_email, $subject, self::render($variables));
+                $toCustomer = $variables;
+                // ปุ่มตอบว่าแก้ได้แล้วหรือยัง มีเฉพาะในอีเมลของผู้แจ้งที่แจ้งคำตอบของเจ้าหน้าที่
+                if (!$isNew && (int) $order->author_id > 0 && (int) $order->author_id !== (int) $order->customer_id) {
+                    $toCustomer['ACTIONS'] = \Helpdesk\Answer\Model::buttons($order->id, $status_id, $order->customer_id, $order->status);
+                }
+                $err = \Kotchasan\Email::send($customer.'<'.$mailto.'>', self::$cfg->noreply_email, $subject, self::render($toCustomer));
                 if ($err->error()) {
                     $ret[] = strip_tags($err->getErrorMessage());
                 }
@@ -249,10 +266,13 @@ class Model extends \Kotchasan\KBase
     {
         $file = ROOT_PATH.'modules/helpdesk/views/email.html';
         $template = is_file($file) ? file_get_contents($file) : '%MESSAGE%';
+        // แปลเทมเพลตก่อน แล้วแทนค่ารอบเดียว ข้อความของผู้ใช้จึงไม่ถูกแทนค่าซ้ำ
+        $variables['ACTIONS'] = Language::trans((string) ($variables['ACTIONS'] ?? ''));
+        $replace = [];
         foreach ($variables as $key => $value) {
-            $template = str_replace('%'.$key.'%', (string) $value, $template);
+            $replace['%'.$key.'%'] = (string) $value;
         }
 
-        return Language::trans($template);
+        return strtr(Language::trans($template), $replace);
     }
 }

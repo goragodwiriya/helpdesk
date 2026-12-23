@@ -15,6 +15,10 @@ RewriteEngine On
 # nginx: location ~ ^/datas/(.+/)?(cache|logs)/ { deny all; }
 RewriteRule ^datas/(.+/)?(cache|logs)(/|$) - [F,L]
 
+# ไฟล์แนบของ helpdesk เปิดผ่าน modules/download/download.php
+# nginx: location ~ ^/datas/helpdesk(-[0-9a-f]+)?/ { deny all; }
+RewriteRule ^datas/helpdesk(-[0-9a-f]+)?(/|$) - [F,L]
+
 # datas/ เก็บไฟล์ที่ผู้ใช้อัปโหลด ไม่มีสคริปต์ใดต้องรันจากที่นี่ — ไฟล์ .php ที่หลุดการตรวจนามสกุล
 # ของโมดูลใดโมดูลหนึ่งเข้ามาได้ต้องไม่ถูกรัน (รวมชื่อสองนามสกุลแบบ x.php.jpg)
 # nginx: location ~* ^/datas/.+\.(php\d*|phtml|phar|pht|shtml|cgi|pl|py|sh)(\.|$) { deny all; }

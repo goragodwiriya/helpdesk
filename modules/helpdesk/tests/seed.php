@@ -58,7 +58,7 @@ if ($clear) {
     if (!empty($ticketIds)) {
         foreach (\Helpdesk\Detail\Model::statusIdsOf($ticketIds) as $statusIds) {
             foreach ($statusIds as $sid) {
-                \Kotchasan\File::removeDirectory(ROOT_PATH.DATA_FOLDER.'helpdesk/'.$sid.'/');
+                \Helpdesk\Attachment\Model::remove($sid);
             }
         }
         $db->delete('helpdesk_status', [['helpdesk_id', $ticketIds]], 0);

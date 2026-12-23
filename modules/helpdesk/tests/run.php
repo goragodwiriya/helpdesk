@@ -90,13 +90,19 @@ $upgradeOk = strpos($upgradeText, 'ปรับรุ่นเรียบร้
 echo $upgradeOk ? "   ตัวติดตั้งทำงานสำเร็จ\n" : "   ตัวติดตั้งล้มเหลว\n$upgradeText\n";
 
 echo "3) ทดสอบโมดูล\n";
-$suites = ['test1', 'test2', 'test3', 'test4', 'test5'];
+$suites = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6'];
+// อีเมลที่ระบบส่งระหว่างทดสอบเก็บเป็นไฟล์ ไม่ส่งออกไปจริง
+$mailDir = $sandbox.'/tmp-mail';
+mkdir($mailDir);
+$sendmail = $sandbox.'/tmp-sendmail.sh';
+file_put_contents($sendmail, "#!/bin/sh\ncat > ".escapeshellarg($mailDir).'/$(date +%s%N)-$$'."\n");
+chmod($sendmail, 0755);
 $pass = $upgradeOk ? 1 : 0;
 $fail = $upgradeOk ? 0 : 1;
 foreach ($suites as $suite) {
     $output = [];
     exec('HD_ROOT='.escapeshellarg($sandbox).' HD_BOOT='.escapeshellarg($testsDir.'/bootstrap.php')
-        .' php '.escapeshellarg($testsDir.'/'.$suite.'.php').' 2>&1', $output);
+        .' HD_MAIL='.escapeshellarg($mailDir).' php -d sendmail_path='.escapeshellarg($sendmail).' '.escapeshellarg($testsDir.'/'.$suite.'.php').' 2>&1', $output);
     $text = implode("\n", $output);
     if (preg_match('/ผ่าน (\d+) \/ ล้มเหลว (\d+)/u', $text, $m)) {
         $pass += (int) $m[1];

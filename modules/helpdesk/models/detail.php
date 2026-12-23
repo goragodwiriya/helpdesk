@@ -182,7 +182,7 @@ class Model extends \Kotchasan\Model
         if ($first && (int) $first->status_id === (int) $row->id) {
             return false;
         }
-        \Kotchasan\File::removeDirectory(ROOT_PATH.DATA_FOLDER.'helpdesk/'.$row->id.'/');
+        \Helpdesk\Attachment\Model::remove($row->id);
         $db->delete('helpdesk_status', [['id', (int) $row->id]]);
         self::touch($helpdesk_id);
 
@@ -238,7 +238,7 @@ class Model extends \Kotchasan\Model
             ->where([['helpdesk_id', $found]])
             ->fetchAll(true);
         foreach ($statuses as $item) {
-            \Kotchasan\File::removeDirectory(ROOT_PATH.DATA_FOLDER.'helpdesk/'.$item['id'].'/');
+            \Helpdesk\Attachment\Model::remove($item['id']);
         }
         $db->delete('helpdesk_status', [['helpdesk_id', $found]], 0);
         $db->delete('helpdesk', [['id', $found]], 0);
