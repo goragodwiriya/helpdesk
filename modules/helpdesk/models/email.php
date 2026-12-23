@@ -247,7 +247,7 @@ class Model extends \Kotchasan\KBase
                 }
                 if ($isNew && $byEmail) {
                     // ที่อยู่ผู้ส่งปลอมได้ ไม่ส่งข้อความ หัวเรื่อง หรือชื่อที่ได้รับมาต่อไปยังที่อยู่นั้น
-                    $body['MESSAGE'] = Language::get('We have received your email. Our staff will reply to you.');
+                    $body['MESSAGE'] = Language::get('We have received your message. Our staff will reply to you.');
                     if ($isGuest) {
                         $body['SUBJECT'] = '-';
                         $body['CUSTOMER'] = htmlspecialchars($mailto, ENT_QUOTES, 'UTF-8');

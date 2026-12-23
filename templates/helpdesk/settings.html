@@ -83,6 +83,27 @@
         <div class="comment" data-i18n>{LNG_Introduction text in the notification email, leave blank to use the default text}</div>
       </fieldset>
       <fieldset>
+        <legend class="icon-comments" data-i18n>{LNG_Chat}</legend>
+        <p class="message warning" data-if="chat_ready != 1" data-i18n>{LNG_The database has not been upgraded yet, open /install/ to upgrade before using this feature}</p>
+        <div data-if="chat_ready == 1">
+          <label for="set_chat" data-i18n>{LNG_Chat for customers}</label>
+          <span class="form-control icon-config">
+            <select id="set_chat" name="chat_enabled" data-attr="value:chat_enabled">
+              <option value="0" data-i18n>{LNG_Off}</option>
+              <option value="1" data-i18n>{LNG_On}</option>
+            </select>
+          </span>
+          <div class="comment" data-i18n>{LNG_Shows a chat button on the knowledge base and ticket pages. Questions are answered from the articles, and customers can ask for your staff.}</div>
+        </div>
+        <div data-if="chat_ready == 1">
+          <label for="set_chat_greeting" data-i18n>{LNG_Greeting}</label>
+          <span class="form-control icon-comments">
+            <textarea id="set_chat_greeting" name="chat_greeting" rows="2" maxlength="500" data-text="chat_greeting"></textarea>
+          </span>
+          <div class="comment" data-i18n>{LNG_Leave blank to use the default text}</div>
+        </div>
+      </fieldset>
+      <fieldset>
         <legend class="icon-email" data-i18n>{LNG_Replies by email}</legend>
         <p class="message warning" data-if="inbox_ready != 1" data-i18n>{LNG_The database has not been upgraded yet, open /install/ to upgrade before using this feature}</p>
         <div data-if="inbox_ready == 1">
