@@ -201,7 +201,7 @@ a:hover {
   display: flex;
   gap: 2px;
   opacity: 1;
-  visibility: visible;
+  visibility: inherit; /* not visible: the links stayed clickable, unseen, while the profile menu was closed */
   max-height: none;
   transform: none;
   border: none;
