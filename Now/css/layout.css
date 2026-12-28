@@ -301,6 +301,8 @@ figure.center,
 .inline-block {
   display: inline-block;
 }
+/* Declare .hidden in this file only: the CSS minifier merges a second plain rule into this one and drops !important,
+   and any class that sets display (icon-*, btn) then shows the element again */
 .hidden {
   display: none !important;
 }
