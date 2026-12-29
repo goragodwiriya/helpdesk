@@ -4,11 +4,13 @@
  */
 .dialog {
   position: fixed;
+  display: flex;
+  flex-direction: column;
   background: var(--dialog-bg);
   color: var(--dialog-text);
   border-radius: var(--border-radius-lg);
   box-shadow: var(--dialog-shadow);
-  max-height: 85vw;
+  max-height: 85dvh;
   width: clamp(320px, 500px, 85vw);
   opacity: 0;
   overflow: hidden;
@@ -17,6 +19,7 @@
   z-index: var(--z-index-alert);
 }
 .dialog-header {
+  flex: none;
   display: flex;
   align-items: center;
   padding: var(--space-4);
@@ -31,12 +34,15 @@
   color: var(--color-text);
   flex: 1;
 }
+/* Takes what the header and the footer leave, so they stay in view and only this scrolls */
 .dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: var(--space-4);
   overflow-y: auto;
-  max-height: calc(90vh - 12rem);
 }
 .dialog-footer {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: flex-end;
