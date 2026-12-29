@@ -350,8 +350,12 @@ const ServiceWorkerManager = {
       EventManager.emit('serviceworker:update-found', {registration});
     });
 
+    // The first visit has no controller yet: the worker taking over then is the install, not an update
+    let controlled = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (this.state.updateFound) {
+      const updated = controlled;
+      controlled = true;
+      if (updated && this.state.updateFound) {
         this.log('New service worker activated');
         this.showUpdateNotification();
       }
