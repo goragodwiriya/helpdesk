@@ -12,7 +12,8 @@
   --sidebar-color-background: var(--primary-gradient);
   --header-color-background: var(--color-surface);
   --header-color-text: var(--color-text);
-  --topmenu-highlight-bg: #000;
+  --topmenu-highlight-bg: var(--menu-highlight-bg, #000); /* theme settings */
+  --topmenu-highlight-text: var(--menu-highlight-text, var(--highlight-text));
   /* Modern layered shadows — soft, depth-rich */
   --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.06);
   --card-shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.10), 0 2px 8px rgba(15, 23, 42, 0.04);

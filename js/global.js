@@ -375,3 +375,10 @@ function copyToClipboard(cell, rawValue, rowData, attributes) {
         cell.textContent = '';
     }
 }
+
+// บันทึกหน้าตั้งค่าธีมแล้วเห็นสี ภาพพื้นหลัง และรูปแบบเมนูใหม่ทันที (config ของเว็บโหลดครั้งเดียวตอนเปิดเว็บ)
+window.EventManager?.on('form:submitted', ({data}) => {
+    if (data?.formId === 'theme') {
+        window.AppConfigManager?.refreshFromAPI().catch(() => {});
+    }
+});

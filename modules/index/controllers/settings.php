@@ -322,6 +322,7 @@ class Controller extends ApiController
             $key = str_replace('-', '', ucwords(trim($key, '-'), '-'));
             $result[$key] = $value;
         }
+        $result['menu_layout'] = self::$cfg->menu_layout ?? 'side';
         // Body background image
         $result['bg_image'] = self::imageField('bg_image', 'bg_image');
 
@@ -1033,6 +1034,9 @@ class Controller extends ApiController
                 unset($config->theme[$key]);
             }
         }
+        // MenuManager.LAYOUTS (Now/js/MenuManager.js)
+        $layout = $body['menu_layout'] ?? '';
+        $config->menu_layout = in_array($layout, ['side', 'top', 'full'], true) ? $layout : 'side';
 
         return [];
     }

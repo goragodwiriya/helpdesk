@@ -52,6 +52,8 @@ class Controller extends ApiController
         'discount',
         'company',
         'dashboard_guest',
+        // รูปแบบเมนูของเว็บ (หน้าตั้งค่าธีม) — MenuManager.getLayout
+        'menu_layout',
         // แถบ cookie (js/components/CookieBanner.js) และอีเมล DPO ที่แถบกับหน้า privacy/terms แสดง
         'cookie_policy',
         'data_controller'

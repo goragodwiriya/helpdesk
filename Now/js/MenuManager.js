@@ -34,15 +34,15 @@ const MenuManager = {
       closeDelay: 300
     },
 
-    // How the app shell (sidebar + topbar) shows the site menu, see getLayout()
-    layout: {
-      default: 'side',
-      storageKey: 'menu_layout'
-    }
+    // How the app shell shows the site menu when the site has no setting of its own, see getLayout()
+    layout: 'side'
   },
 
-  /** Menu layouts of the app shell: side menu, side menu with icons only, menu bar under the topbar */
-  LAYOUTS: ['side', 'icons', 'top'],
+  /**
+   * Menu layouts of the app shell: side menu, menu bar under the topbar, and full page, where the side panel
+   * carries the logo, the menu and the profile and there is no topbar
+   */
+  LAYOUTS: ['side', 'top', 'full'],
 
   state: {
     initialized: false,
@@ -1548,7 +1548,7 @@ const MenuManager = {
       // phone: a window resized across the breakpoint starts from the resting
       // state of that side
       if (menu.isSidebar && !initial) {
-        document.body.classList.toggle('sidemenu-close', !isMobile && this.state.layout === 'icons');
+        document.body.classList.remove('sidemenu-close');
       }
 
       if (isMobile) {
@@ -2117,10 +2117,7 @@ const MenuManager = {
     if (keepOpen) {
       // the class stays: the sidebar must not open up (and animate) in between
     } else if (menu.element && menu.element.classList.contains('sidemenu')) {
-      // The icon rail is the resting state of its layout, not a menu left open
-      if (menu.isMobile || this.state.layout !== 'icons') {
-        document.body.classList.remove('sidemenu-close');
-      }
+      document.body.classList.remove('sidemenu-close');
     } else {
       document.body.classList.remove('topmenu-open');
     }
@@ -2447,73 +2444,44 @@ const MenuManager = {
   },
 
   /**
-   * The menu layout of the app shell: what the person chose in this browser,
-   * else the menu_layout the site configuration (AppConfigManager) carries, else
-   * config.layout.default.
+   * The menu layout of the app shell: menu_layout of the site configuration
+   * (AppConfigManager), else config.layout. Until the configuration arrives it
+   * is the one of the last page load, so the shell does not change shape.
    *
    * @returns {string} One of LAYOUTS
    */
   getLayout() {
-    let own = null;
-    try {
-      own = localStorage.getItem(this.config.layout.storageKey);
-    } catch (e) { /* storage is blocked: the choice lasts until the page closes */}
-    const site = window.AppConfigManager?.state?.lastConfig?.menu_layout;
-    return [own, site, this.config.layout.default].find(layout => this.LAYOUTS.includes(layout)) || 'side';
-  },
-
-  /**
-   * Keeps the menu layout the person chose and applies it.
-   *
-   * @param {string|null} layout - One of LAYOUTS; null goes back to the layout of the site
-   * @returns {string} The layout in use
-   */
-  setLayout(layout) {
-    if (layout !== null && !this.LAYOUTS.includes(layout)) {
-      return this.getLayout();
+    const config = window.AppConfigManager?.state?.lastConfig;
+    let layout = config?.menu_layout;
+    if (!config) {
+      try {
+        layout = localStorage.getItem('menu_layout');
+      } catch (e) { /* storage is blocked */}
     }
-    try {
-      if (layout === null) {
-        localStorage.removeItem(this.config.layout.storageKey);
-      } else {
-        localStorage.setItem(this.config.layout.storageKey, layout);
-      }
-    } catch (e) { /* storage is blocked */}
-    this.applyLayout(layout || this.getLayout());
-    EventManager.emit('menu:layoutChanged', {layout: this.state.layout});
-    return this.state.layout;
+    return this.LAYOUTS.includes(layout) ? layout : this.config.layout;
   },
 
   /**
-   * Puts a menu layout on the page: body.menu-layout-icons or
-   * body.menu-layout-top (Now/css/menu.css), and body.sidemenu-close for the
-   * icon rail. A phone always gets the side menu as a drawer.
+   * Puts a menu layout on the page: body.menu-layout-top or
+   * body.menu-layout-full (Now/css/menu.css). A phone always gets the side menu
+   * as a drawer.
    *
    * Called by the menu-layout component, so a page without one (login, a site
    * theme on the same origin) is never touched.
    *
-   * @param {string|null} [layout] - Layout to show; null takes the classes away
+   * @param {string|null} [layout] - Layout to show, the one of the site when left out; null takes the classes away
    * @returns {void}
    */
-  applyLayout(layout = this.getLayout()) {
-    const body = document.body;
-    if (layout !== this.state.layout) {
-      if (window.innerWidth > this.config.breakpoint) {
-        body.classList.toggle('sidemenu-close', layout === 'icons');
-      }
-      this.state.layout = layout;
+  applyLayout(layout) {
+    if (layout === undefined) {
+      layout = this.getLayout();
+      try {
+        localStorage.setItem('menu_layout', layout);
+      } catch (e) { /* storage is blocked */}
     }
-    body.classList.toggle('menu-layout-icons', layout === 'icons');
-    body.classList.toggle('menu-layout-top', layout === 'top');
-    document.querySelectorAll('[data-component="menu-layout"] [data-layout]').forEach(option => {
-      const active = option.dataset.layout === layout;
-      option.classList.toggle('active', active);
-      if (active) {
-        option.setAttribute('aria-current', 'true');
-      } else {
-        option.removeAttribute('aria-current');
-      }
-    });
+    this.state.layout = layout;
+    document.body.classList.toggle('menu-layout-top', layout === 'top');
+    document.body.classList.toggle('menu-layout-full', layout === 'full');
   },
 
   /**
@@ -2534,36 +2502,21 @@ if (window.Now?.registerManager) {
 window.MenuManager = MenuManager;
 
 // Component: menu-layout
-// Lets the person choose how the app shell shows the site menu. Usage:
-// <li data-component="menu-layout">
-//   <a data-layout="side">Side</a> <a data-layout="icons">Icons</a> <a data-layout="top">Top</a>
-// </li>
-// The layout is applied while such an element is on the page.
+// Marks the topbar of the app shell. The menu layout of the site is applied while such an element is on the page.
 if (window.ComponentManager) {
   ComponentManager.define('menu-layout', {
     template: null,
 
     mounted() {
-      const el = this.element;
-      el._menuLayoutClick = event => {
-        const option = event.target.closest('[data-layout]');
-        if (option) {
-          event.preventDefault();
-          MenuManager.setLayout(option.dataset.layout);
-        }
-      };
-      // The site configuration may arrive after the shell
-      el._menuLayoutConfig = () => MenuManager.applyLayout();
-      el.addEventListener('click', el._menuLayoutClick);
-      EventManager.on('theme:api-loaded', el._menuLayoutConfig);
+      // The site configuration may arrive after the shell, and again when its settings are saved
+      this.element._menuLayoutConfig = () => MenuManager.applyLayout();
+      EventManager.on('theme:api-loaded', this.element._menuLayoutConfig);
       MenuManager.applyLayout();
     },
 
     destroyed() {
-      const el = this.element;
-      el.removeEventListener('click', el._menuLayoutClick);
-      EventManager.off('theme:api-loaded', el._menuLayoutConfig);
-      if (!Array.from(document.querySelectorAll('[data-component="menu-layout"]')).some(other => other !== el)) {
+      EventManager.off('theme:api-loaded', this.element._menuLayoutConfig);
+      if (!Array.from(document.querySelectorAll('[data-component="menu-layout"]')).some(other => other !== this.element)) {
         MenuManager.applyLayout(null);
       }
     }

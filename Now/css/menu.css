@@ -371,9 +371,9 @@ body:not(.mobile-menu) .topmenu-toggle {
     color: inherit;
   }
 }
-/* Menu layouts of the app shell (js/components/topbar.js): the person or the site chooses the side menu, the
-   side menu as an icon rail, or a menu bar under the topbar. MenuManager.applyLayout() puts the class on body.
-   A phone always has the side menu as a drawer. */
+/* Menu layouts of the app shell (js/components/topbar.js), chosen in the theme settings of the site: the side
+   menu, a menu bar under the topbar, or full page, where the side panel carries the logo, the menu and the profile.
+   MenuManager.applyLayout() puts the class on body. A phone always has the topbar and the side menu as a drawer. */
 .topbar-menu,
 .topbar-logo {
   display: none;
@@ -385,11 +385,6 @@ body:not(.mobile-menu) .topmenu-toggle {
 .topbar .user-profile > ul {
   left: auto;
   right: 0;
-}
-@media (max-width: 768px) {
-  .menu-layout-options {
-    display: none !important;
-  }
 }
 @media (min-width: 769px) {
   body.menu-layout-top {
@@ -501,5 +496,116 @@ body:not(.mobile-menu) .topmenu-toggle {
   }
   .topbar-menu .menu-more ul li > button:after {
     transform: rotate(90deg);
+  }
+  /* Full page: the topbar takes no room, its box is the foot of the side panel and holds the profile */
+  body.menu-layout-full {
+    --topbar-height: 0px;
+    --menu-panel-head: 64px;
+    --menu-panel-foot: 64px;
+  }
+  body.menu-layout-full .sidebar-header {
+    height: var(--menu-panel-head);
+    padding-right: 3.75rem;
+    border-bottom: 0;
+  }
+  body.menu-layout-full .sidebar .sidemenu {
+    max-height: calc(100vh - var(--menu-panel-head) - var(--menu-panel-foot));
+  }
+  body.menu-layout-full .topbar {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: var(--menu-width);
+    height: var(--menu-panel-foot);
+    z-index: var(--z-index-menu-submenu);
+    background: none;
+    color: var(--sidebar-color-text, inherit);
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none; /* the toggle is fixed to the window */
+    transition: none;
+  }
+  body.menu-layout-full .topbar::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    border-top: 1px solid currentColor;
+    opacity: .15;
+  }
+  body.menu-layout-full .topbar > div {
+    padding: 0 .75rem;
+  }
+  body.menu-layout-full .topbar-left {
+    display: none;
+  }
+  body.menu-layout-full .topbar :is(.topbar-right, .user-profile) {
+    flex: 1;
+    min-width: 0;
+  }
+  body.menu-layout-full .topbar .user-profile {
+    order: -1; /* other buttons of the topbar come after the profile */
+    justify-content: flex-start;
+    padding: var(--space-1);
+  }
+  body.menu-layout-full .topbar .user-profile::after {
+    transform: rotate(180deg);
+  }
+  body.menu-layout-full .topbar .user-profile > ul {
+    top: auto;
+    right: auto;
+    bottom: 100%;
+    left: 0;
+    min-width: 210px;
+  }
+  body.menu-layout-full .topbar .avatar {
+    flex: none;
+    width: 36px;
+    height: 36px;
+  }
+  body.menu-layout-full .topbar .sidemenu-toggle {
+    position: fixed;
+    top: calc((var(--menu-panel-head) - 2.5rem) / 2);
+    left: calc(var(--menu-width) - 3.25rem);
+  }
+  /* The icon rail: the toggle goes under the logo, only the picture of the profile stays */
+  body.menu-layout-full.sidemenu-close {
+    --menu-panel-toggle: 2.75rem;
+  }
+  body.menu-layout-full.sidemenu-close .sidebar-header {
+    height: calc(var(--menu-panel-head) + var(--menu-panel-toggle));
+    padding: 0 0 var(--menu-panel-toggle);
+    justify-content: center;
+  }
+  body.menu-layout-full.sidemenu-close .sidebar-header .logo {
+    width: 36px;
+    height: 36px;
+  }
+  body.menu-layout-full.sidemenu-close .sidebar .sidemenu {
+    max-height: calc(100vh - var(--menu-panel-head) - var(--menu-panel-toggle) - var(--menu-panel-foot));
+  }
+  body.menu-layout-full.sidemenu-close .topbar {
+    width: var(--sidebar-collapsed-width);
+    height: auto;
+    min-height: var(--menu-panel-foot);
+  }
+  body.menu-layout-full.sidemenu-close .topbar > div {
+    min-height: inherit;
+    padding: 0;
+  }
+  body.menu-layout-full.sidemenu-close .topbar-right {
+    flex-direction: column;
+  }
+  body.menu-layout-full.sidemenu-close .topbar .user-profile {
+    justify-content: center;
+  }
+  body.menu-layout-full.sidemenu-close .topbar .user-name,
+  body.menu-layout-full.sidemenu-close .topbar .user-profile::after {
+    display: none;
+  }
+  body.menu-layout-full.sidemenu-close .topbar .sidemenu-toggle {
+    top: var(--menu-panel-head);
+    left: calc((var(--sidebar-collapsed-width) - 2.5rem) / 2);
   }
 }
