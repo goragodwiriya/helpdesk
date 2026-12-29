@@ -423,8 +423,8 @@ const DialogManager = {
    * Let the user drag the dialog by its header.
    *
    * Does nothing when the template has no `.dialog-header`. Handles both mouse
-   * and touch, and stores the handler on the header so `cleanupDialog` can
-   * unbind it later.
+   * and touch. The document is listened to only while the mouse drags; closing
+   * the dialog ends the drag.
    *
    * @param {HTMLElement} dialog - Dialog to make draggable.
    * @returns {void}
@@ -452,6 +452,15 @@ const DialogManager = {
       startTop = parseInt(dialog.style.top) || 0;
 
       dialog.classList.add('dragging');
+
+      // The mouse may leave the header; a touch keeps going to where it began
+      if (e.type === 'mousedown') {
+        document.addEventListener('mousemove', doDrag);
+        document.addEventListener('mouseup', stopDrag);
+      }
+
+      const dialogData = this.state.dialogs.get(dialog.id);
+      if (dialogData) dialogData.stopDrag = stopDrag;
     };
 
     const doDrag = (e) => {
@@ -473,16 +482,16 @@ const DialogManager = {
       if (!isDragging) return;
       isDragging = false;
       dialog.classList.remove('dragging');
+      document.removeEventListener('mousemove', doDrag);
+      document.removeEventListener('mouseup', stopDrag);
     };
 
     header.addEventListener('mousedown', startDrag);
-    document.addEventListener('mousemove', doDrag);
-    document.addEventListener('mouseup', stopDrag);
 
     header.addEventListener('touchstart', startDrag, {passive: false});
-    document.addEventListener('touchmove', doDrag, {passive: false});
-    document.addEventListener('touchend', stopDrag);
-    document.addEventListener('touchcancel', stopDrag);
+    header.addEventListener('touchmove', doDrag, {passive: false});
+    header.addEventListener('touchend', stopDrag);
+    header.addEventListener('touchcancel', stopDrag);
   },
 
   /**
@@ -609,6 +618,19 @@ const DialogManager = {
       observer.disconnect();
       window.removeEventListener('resize', place);
     };
+  },
+
+  /**
+   * Take off everything an open dialog bound outside of itself: the screen size
+   * tracking and a drag in progress.
+   *
+   * @param {Object} dialogData - The entry of the dialog in `state.dialogs`.
+   * @returns {void}
+   * @private
+   */
+  _releaseDialog(dialogData) {
+    dialogData.stopKeepingOnScreen();
+    dialogData.stopDrag?.();
   },
 
   /**
@@ -757,7 +779,7 @@ const DialogManager = {
     const dialogData = this.state.dialogs.get(dialog.id);
     if (!dialogData || dialog.classList.contains('hiding')) return;
 
-    dialogData.stopKeepingOnScreen();
+    this._releaseDialog(dialogData);
 
     dialog.classList.remove('show');
     dialog.classList.add('hiding');
@@ -854,7 +876,7 @@ const DialogManager = {
     this.closeAll();
 
     // closeAll() does not find a dialog that something else took out of the page
-    this.state.dialogs.forEach(dialogData => dialogData.stopKeepingOnScreen());
+    this.state.dialogs.forEach(dialogData => this._releaseDialog(dialogData));
 
     if (this._keydownHandler) {
       document.removeEventListener('keydown', this._keydownHandler);
@@ -869,48 +891,6 @@ const DialogManager = {
       initialized: false,
       errorHandlers: new Set()
     };
-  },
-
-  /**
-   * Unbind a dialog's handlers before it is removed.
-   *
-   * Removes the drag listeners stored on the header by `setupDraggable`, so a
-   * closed dialog does not leave listeners behind.
-   *
-   * @param {HTMLElement} dialog - Dialog being torn down.
-   * @returns {void}
-   */
-  cleanupDialog(dialog) {
-    try {
-      const header = dialog.querySelector('.dialog-header');
-      if (header) {
-        header.removeEventListener('mousedown', header._startDrag);
-        header.removeEventListener('touchstart', header._startDrag);
-      }
-
-      dialog.removeEventListener('keydown', dialog._keyHandler);
-
-      if (dialog._dragHandlers) {
-        Object.entries(dialog._dragHandlers).forEach(([event, handler]) => {
-          document.removeEventListener(event, handler);
-        });
-      }
-
-      dialog._dragHandlers = null;
-      dialog._keyHandler = null;
-      dialog._startDrag = null;
-
-      dialog.removeAttribute('aria-labelledby');
-      dialog.removeAttribute('aria-modal');
-      dialog.removeAttribute('role');
-
-      dialog.className = 'dialog';
-
-      dialog.style = '';
-
-    } catch (error) {
-      this.handleError('Cleanup Dialog', error, 'cleanup');
-    }
   },
 
   /**
