@@ -463,14 +463,10 @@ const DialogManager = {
       const deltaX = event.clientX - startX;
       const deltaY = event.clientY - startY;
 
-      const newLeft = startLeft + deltaX;
-      const newTop = startTop + deltaY;
+      const dialogData = this.state.dialogs.get(dialog.id);
+      if (dialogData) dialogData.dragged = true;
 
-      const maxX = window.innerWidth - dialog.offsetWidth;
-      const maxY = window.innerHeight - dialog.offsetHeight;
-
-      dialog.style.left = Math.min(Math.max(0, newLeft), maxX) + 'px';
-      dialog.style.top = Math.min(Math.max(0, newTop), maxY) + 'px';
+      this._moveDialog(dialog, startLeft + deltaX, startTop + deltaY);
     };
 
     const stopDrag = () => {
@@ -554,6 +550,68 @@ const DialogManager = {
   },
 
   /**
+   * Move a dialog, but never past an edge of the screen. One larger than the
+   * screen keeps its top left corner in view.
+   *
+   * @param {HTMLElement} dialog - Dialog to move.
+   * @param {number} left - Wanted distance from the left of the screen, in px.
+   * @param {number} top - Wanted distance from the top of the screen, in px.
+   * @returns {void}
+   * @private
+   */
+  _moveDialog(dialog, left, top) {
+    const maxLeft = window.innerWidth - dialog.offsetWidth;
+    const maxTop = window.innerHeight - dialog.offsetHeight;
+
+    dialog.style.left = Math.max(0, Math.min(left, maxLeft)) + 'px';
+    dialog.style.top = Math.max(0, Math.min(top, maxTop)) + 'px';
+  },
+
+  /**
+   * Put a dialog in the middle of the screen.
+   *
+   * @param {HTMLElement} dialog - Dialog to center; must be in the page.
+   * @returns {void}
+   * @private
+   */
+  _centerDialog(dialog) {
+    this._moveDialog(
+      dialog,
+      (window.innerWidth - dialog.offsetWidth) / 2,
+      (window.innerHeight - dialog.offsetHeight) / 2
+    );
+  },
+
+  /**
+   * Keep an open dialog on the screen when the screen changes size (a phone is
+   * turned) or the dialog does (its content grows). It goes back to the middle,
+   * unless the user dragged it: then it only moves as far as it must.
+   *
+   * @param {Object} dialogData - The entry of the dialog in `state.dialogs`.
+   * @returns {Function} - Stops it; safe to call more than once.
+   * @private
+   */
+  _keepOnScreen(dialogData) {
+    const dialog = dialogData.element;
+    const place = () => {
+      if (dialogData.dragged) {
+        this._moveDialog(dialog, parseFloat(dialog.style.left) || 0, parseFloat(dialog.style.top) || 0);
+      } else {
+        this._centerDialog(dialog);
+      }
+    };
+
+    const observer = new ResizeObserver(place);
+    observer.observe(dialog);
+    window.addEventListener('resize', place);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', place);
+    };
+  },
+
+  /**
    * Display a dialog and push it onto the active stack.
    *
    * Accepts an element, an id, or a selector; an unresolvable argument logs a
@@ -579,14 +637,7 @@ const DialogManager = {
     // was centred as if it were 320 wide and sat off to the right
     document.body.appendChild(dialog);
 
-    const width = dialog.offsetWidth || 320;
-    const height = dialog.offsetHeight || 200;
-
-    const left = Math.max(0, (window.innerWidth - width) / 2);
-    const top = Math.max(0, (window.innerHeight - height) / 2);
-
-    dialog.style.left = left + 'px';
-    dialog.style.top = top + 'px';
+    this._centerDialog(dialog);
 
     const baseZIndex = this._getResolvedBaseZIndex();
     const zIndex = baseZIndex + (this.state.activeDialogs.length * 2);
@@ -607,10 +658,12 @@ const DialogManager = {
       element: dialog,
       backdropId,
       previousFocus,
+      dragged: false,
       options: {
         preventScroll: this.config.preventScroll
       }
     };
+    dialogData.stopKeepingOnScreen = this._keepOnScreen(dialogData);
 
     this.state.dialogs.set(dialog.id, dialogData);
     this.state.activeDialogs.push(dialog.id);
@@ -704,6 +757,8 @@ const DialogManager = {
     const dialogData = this.state.dialogs.get(dialog.id);
     if (!dialogData || dialog.classList.contains('hiding')) return;
 
+    dialogData.stopKeepingOnScreen();
+
     dialog.classList.remove('show');
     dialog.classList.add('hiding');
 
@@ -790,13 +845,16 @@ const DialogManager = {
   },
 
   /**
-   * Tear the manager down: close every dialog and unbind the keyboard handler.
-   * `init()` sets it up again.
+   * Tear the manager down: close every dialog and unbind the keyboard and screen
+   * size handlers. `init()` sets it up again.
    *
    * @returns {void}
    */
   destroy() {
     this.closeAll();
+
+    // closeAll() does not find a dialog that something else took out of the page
+    this.state.dialogs.forEach(dialogData => dialogData.stopKeepingOnScreen());
 
     if (this._keydownHandler) {
       document.removeEventListener('keydown', this._keydownHandler);
