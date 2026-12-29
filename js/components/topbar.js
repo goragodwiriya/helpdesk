@@ -7,6 +7,7 @@ Now.getManager('component').define('topbar', {
     `<header class="topbar">
       <div data-component="api" data-endpoint="api/index/auth/me" data-refresh-event="form:submitted,table:action,auth:restored">
         <div class="topbar-left">
+          <a href="/" class="logo logo-tint topbar-logo" data-style="backgroundImage:url({{data.logo}})"></a>
           <h1 data-text="data.web_title">Nowjs</h1>
           <p data-text="data.web_description">Admin Framework</p>
         </div>
@@ -27,6 +28,16 @@ Now.getManager('component').define('topbar', {
                   <li><a data-locale="en">EN</a></li>
                 </ul>
               </li>
+              <!-- รูปแบบเมนูของเว็บ: เมนูข้าง / เหลือไอคอน / เมนูบน (MenuManager.setLayout จำไว้ในเบราว์เซอร์)
+                   ค่าเริ่มต้นของเว็บคือ menu_layout ใน config · หน้าตาของแต่ละแบบอยู่ท้าย Now/css/menu.css -->
+              <li class="topbar-lang menu-layout-options" data-component="menu-layout">
+                <span class="icon-layout" data-i18n>Menu</span>
+                <ul class="lang-options">
+                  <li><a data-layout="side" data-i18n>Side</a></li>
+                  <li><a data-layout="icons" data-i18n>Icons</a></li>
+                  <li><a data-layout="top" data-i18n>Top</a></li>
+                </ul>
+              </li>
               <li><a data-component="config"><span data-i18n>Toggle theme</span></a></li>
               <li data-show="data.id > 0"><a href="logout" class="icon-signout" data-i18n>Logout</a></li>
               <li data-show="data.id == 0"><a href="login" class="icon-signin" data-i18n>Login</a></li>
@@ -42,6 +53,9 @@ Now.getManager('component').define('topbar', {
             </span>
           </button>
         </div>
+
+        <!-- เมนูใต้แถบบน แสดงเมื่อเลือกเมนูบน · data-more = เมนูที่รับรายการที่ไม่พอความกว้าง -->
+        <nav class="topmenu topbar-menu" data-component="menu" data-source="data.menus" data-more="More"></nav>
       </div>
     </header>`
 });

@@ -32,15 +32,25 @@ const MenuManager = {
     hover: {
       openDelay: 100,
       closeDelay: 300
+    },
+
+    // How the app shell (sidebar + topbar) shows the site menu, see getLayout()
+    layout: {
+      default: 'side',
+      storageKey: 'menu_layout'
     }
   },
+
+  /** Menu layouts of the app shell: side menu, side menu with icons only, menu bar under the topbar */
+  LAYOUTS: ['side', 'icons', 'top'],
 
   state: {
     initialized: false,
     menus: new Map(),
     handlers: new Map(),
     observer: null,
-    announcer: null
+    announcer: null,
+    layout: null
   },
 
   /**
@@ -65,7 +75,8 @@ const MenuManager = {
         menus: new Map(),
         handlers: new Map(),
         observer: null,
-        announcer: null
+        announcer: null,
+        layout: this.state.layout // the shell may be on the page already
       };
 
       this.initializeExistingMenus();
@@ -91,7 +102,10 @@ const MenuManager = {
           // outlived the page (a sidebar kept in a router layout); it only looked
           // right while the menu was rebuilt, and expanded again, on every page.
           this.state.menus.forEach(menu => {
-            this.closeAllSubmenus(menu, {keepActive: true});
+            // The flyouts of a desktop topmenu cover the page: all of them close
+            const flyouts = !menu.isSidebar && !menu.isMobile;
+            if (flyouts) this.dismissHovered(menu);
+            this.closeAllSubmenus(menu, {keepActive: !flyouts});
 
             // Close mobile menus
             if (menu.isMobile && this.isMenuOpen(menu)) {
@@ -126,6 +140,7 @@ const MenuManager = {
     // Listen for locale changes
     EventManager.on('locale:changed', () => {
       this.updateAllMenuTranslations();
+      this.state.menus.forEach(menu => this.fitMenu(menu));
     });
   },
 
@@ -395,6 +410,20 @@ const MenuManager = {
         }
       });
     });
+
+    // The icon rail of a collapsed sidemenu shows no text: name the item under the pointer
+    document.addEventListener('mouseover', (e) => {
+      const item = e.target.closest?.('.sidemenu > ul > li > [role="menuitem"]');
+      if (!item) return;
+      const isRail = document.body.classList.contains('sidemenu-close') && !document.body.classList.contains('mobile-menu');
+      if (isRail && (item._railTitle || !item.title)) {
+        item.title = item.textContent.trim();
+        item._railTitle = true;
+      } else if (!isRail && item._railTitle) {
+        item.removeAttribute('title');
+        item._railTitle = false;
+      }
+    });
   },
 
   /**
@@ -488,6 +517,12 @@ const MenuManager = {
           if (!wasActive) activeChanged = true;
           link.classList.add('active');
           link.setAttribute('aria-current', 'page');
+
+          // The submenus of a desktop topmenu are flyouts over the page: they
+          // open on hover only, not because the page is one of their items
+          if (link.closest('.topmenu') && window.innerWidth > this.config.breakpoint) {
+            return isActive;
+          }
 
           //Open Parent Submenus
           let parent = link.parentElement;
@@ -683,6 +718,7 @@ const MenuManager = {
         this.setupMenuHandlers(menu);
         this.setupAccessibility(menu);
         this.checkResponsiveState(menu, true);
+        this.setupFit(menu);
       }
 
       this.state.menus.set(menuId, menu);
@@ -858,8 +894,10 @@ const MenuManager = {
     const viewportHeight = window.innerHeight;
 
     if (rect.right > viewportWidth) {
+      // A nested submenu goes to the other side of its parent; one that hangs
+      // under a top-level item lines up with the right edge of that item
       submenu.style.left = 'auto';
-      submenu.style.right = '100%';
+      submenu.style.right = submenu.parentElement?.closest('ul')?.closest('li') ? '100%' : '0';
     } else {
       submenu.style.left = '';
       submenu.style.right = '';
@@ -1004,8 +1042,13 @@ const MenuManager = {
             const currentFocus = document.activeElement;
             const currentTopLi = currentFocus?.closest('.topmenu > ul > li');
             const originalTopLi = e.target?.closest('.topmenu > ul > li');
+            // The arrow keys open the submenu of the item they move to: it stays
             if (!currentTopLi || currentTopLi !== originalTopLi) {
-              this.closeAllSubmenus(menu);
+              menu.elements?.submenus.forEach(submenu => {
+                if (this.isSubmenuOpen(submenu) && !currentTopLi?.contains(submenu)) {
+                  this.closeSubmenu(menu, submenu);
+                }
+              });
             }
           });
         };
@@ -1348,6 +1391,21 @@ const MenuManager = {
   },
 
   /**
+   * Hides the flyout under the pointer until the pointer leaves its item. CSS
+   * shows a flyout as long as its item is hovered, so after a click on one of
+   * its links it would stay over the new page.
+   *
+   * @param {Object} menu - Menu instance of a desktop topmenu
+   * @returns {void}
+   */
+  dismissHovered(menu) {
+    const item = menu.elements?.container?.querySelector(':scope > li:hover');
+    if (!item || !item.querySelector(':scope > ul')) return;
+    item.classList.add('menu-dismissed');
+    item.addEventListener('mouseleave', () => item.classList.remove('menu-dismissed'), {once: true});
+  },
+
+  /**
    * Reports whether a menu instance is registered under the id.
    *
    * @param {string} menuId - Menu id from data-menu-id
@@ -1486,6 +1544,13 @@ const MenuManager = {
         this.closeMenu(menu);
       }
 
+      // sidemenu-close is the icon rail on a desktop and the open drawer on a
+      // phone: a window resized across the breakpoint starts from the resting
+      // state of that side
+      if (menu.isSidebar && !initial) {
+        document.body.classList.toggle('sidemenu-close', !isMobile && this.state.layout === 'icons');
+      }
+
       if (isMobile) {
         document.body.classList.add('mobile-menu');
       } else {
@@ -1500,6 +1565,59 @@ const MenuManager = {
         this.removeHoverHandlers(menu);
       }
     }
+  },
+
+  /**
+   * Keeps a topmenu rendered with data-more on one line: watches its width and
+   * moves the items that do not fit into the "More" submenu at its end.
+   *
+   * @param {Object} menu - Menu instance
+   * @returns {void}
+   */
+  setupFit(menu) {
+    menu.elements.more = menu.elements.container.querySelector(':scope > .menu-more');
+    if (!menu.elements.more) return;
+
+    // Also runs when a menu that was display: none gets its width
+    menu.fitObserver = new ResizeObserver(() => this.fitMenu(menu));
+    menu.fitObserver.observe(menu.element);
+    document.fonts?.ready.then(() => this.fitMenu(menu));
+  },
+
+  /**
+   * Moves the items of a topmenu that do not fit its width into its "More"
+   * submenu, or back when there is room again. The "More" item is hidden while
+   * everything fits. Does nothing on a menu without one (see data-more), on one
+   * that is not displayed, and on a phone, where the menu is a drawer.
+   *
+   * @param {Object} menu - Menu instance
+   * @returns {void}
+   */
+  fitMenu(menu) {
+    const more = menu.elements?.more;
+    const bar = menu.elements?.container;
+    if (!more || !bar.clientWidth) return;
+
+    const rest = more.querySelector(':scope > ul');
+    more.before(...rest.children);
+    more.hidden = true;
+    if (menu.isMobile) return;
+
+    const items = Array.from(bar.children).filter(li => li !== more);
+    const style = getComputedStyle(bar);
+    const gap = parseFloat(style.columnGap) || 0;
+    const room = bar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const widths = items.map(li => li.getBoundingClientRect().width + gap);
+    let used = widths.reduce((sum, width) => sum + width, -gap);
+    if (used <= room + 1) return;
+
+    more.hidden = false;
+    used += more.getBoundingClientRect().width + gap;
+    let count = items.length;
+    while (count > 0 && used > room) {
+      used -= widths[--count];
+    }
+    rest.append(...items.slice(count));
   },
 
   /**
@@ -1578,7 +1696,9 @@ const MenuManager = {
   handleKeyboardNavigation(menu, e) {
     if (!menu.element.contains(e.target)) return;
 
+    // Another handler of the same key press may have moved the focus out of the menu
     const current = document.activeElement;
+    if (!menu.element.contains(current)) return;
     const isTopLevel = current.closest('ul') === menu.elements.container;
     const submenu = current.closest('[aria-haspopup="true"]');
     const isHorizontalMenu = menu.elements.container.getAttribute('aria-orientation') === 'horizontal';
@@ -1973,6 +2093,7 @@ const MenuManager = {
     }
 
     this.removeHoverHandlers(menu);
+    menu.fitObserver?.disconnect();
 
     if (menu.hoverTimeouts) {
       menu.hoverTimeouts.forEach(timeout => clearTimeout(timeout));
@@ -1996,7 +2117,10 @@ const MenuManager = {
     if (keepOpen) {
       // the class stays: the sidebar must not open up (and animate) in between
     } else if (menu.element && menu.element.classList.contains('sidemenu')) {
-      document.body.classList.remove('sidemenu-close');
+      // The icon rail is the resting state of its layout, not a menu left open
+      if (menu.isMobile || this.state.layout !== 'icons') {
+        document.body.classList.remove('sidemenu-close');
+      }
     } else {
       document.body.classList.remove('topmenu-open');
     }
@@ -2176,6 +2300,15 @@ const MenuManager = {
       ul.appendChild(li);
     });
 
+    // data-more: the submenu for the items that do not fit, see fitMenu()
+    if (container.classList.contains('topmenu') && container.hasAttribute('data-more')) {
+      const more = this.createMenuItem({title: container.dataset.more || 'More', children: [{}]});
+      more.classList.add('menu-more');
+      more.querySelector('ul').replaceChildren();
+      more.hidden = true;
+      ul.appendChild(more);
+    }
+
     // Clear and append
     container.innerHTML = '';
     container.appendChild(ul);
@@ -2314,6 +2447,76 @@ const MenuManager = {
   },
 
   /**
+   * The menu layout of the app shell: what the person chose in this browser,
+   * else the menu_layout the site configuration (AppConfigManager) carries, else
+   * config.layout.default.
+   *
+   * @returns {string} One of LAYOUTS
+   */
+  getLayout() {
+    let own = null;
+    try {
+      own = localStorage.getItem(this.config.layout.storageKey);
+    } catch (e) { /* storage is blocked: the choice lasts until the page closes */}
+    const site = window.AppConfigManager?.state?.lastConfig?.menu_layout;
+    return [own, site, this.config.layout.default].find(layout => this.LAYOUTS.includes(layout)) || 'side';
+  },
+
+  /**
+   * Keeps the menu layout the person chose and applies it.
+   *
+   * @param {string|null} layout - One of LAYOUTS; null goes back to the layout of the site
+   * @returns {string} The layout in use
+   */
+  setLayout(layout) {
+    if (layout !== null && !this.LAYOUTS.includes(layout)) {
+      return this.getLayout();
+    }
+    try {
+      if (layout === null) {
+        localStorage.removeItem(this.config.layout.storageKey);
+      } else {
+        localStorage.setItem(this.config.layout.storageKey, layout);
+      }
+    } catch (e) { /* storage is blocked */}
+    this.applyLayout(layout || this.getLayout());
+    EventManager.emit('menu:layoutChanged', {layout: this.state.layout});
+    return this.state.layout;
+  },
+
+  /**
+   * Puts a menu layout on the page: body.menu-layout-icons or
+   * body.menu-layout-top (Now/css/menu.css), and body.sidemenu-close for the
+   * icon rail. A phone always gets the side menu as a drawer.
+   *
+   * Called by the menu-layout component, so a page without one (login, a site
+   * theme on the same origin) is never touched.
+   *
+   * @param {string|null} [layout] - Layout to show; null takes the classes away
+   * @returns {void}
+   */
+  applyLayout(layout = this.getLayout()) {
+    const body = document.body;
+    if (layout !== this.state.layout) {
+      if (window.innerWidth > this.config.breakpoint) {
+        body.classList.toggle('sidemenu-close', layout === 'icons');
+      }
+      this.state.layout = layout;
+    }
+    body.classList.toggle('menu-layout-icons', layout === 'icons');
+    body.classList.toggle('menu-layout-top', layout === 'top');
+    document.querySelectorAll('[data-component="menu-layout"] [data-layout]').forEach(option => {
+      const active = option.dataset.layout === layout;
+      option.classList.toggle('active', active);
+      if (active) {
+        option.setAttribute('aria-current', 'true');
+      } else {
+        option.removeAttribute('aria-current');
+      }
+    });
+  },
+
+  /**
    * Set menu data and render (alias for renderFromData)
    * @param {HTMLElement|string} container - Menu container
    * @param {Array} data - Menu data
@@ -2329,6 +2532,43 @@ if (window.Now?.registerManager) {
 }
 
 window.MenuManager = MenuManager;
+
+// Component: menu-layout
+// Lets the person choose how the app shell shows the site menu. Usage:
+// <li data-component="menu-layout">
+//   <a data-layout="side">Side</a> <a data-layout="icons">Icons</a> <a data-layout="top">Top</a>
+// </li>
+// The layout is applied while such an element is on the page.
+if (window.ComponentManager) {
+  ComponentManager.define('menu-layout', {
+    template: null,
+
+    mounted() {
+      const el = this.element;
+      el._menuLayoutClick = event => {
+        const option = event.target.closest('[data-layout]');
+        if (option) {
+          event.preventDefault();
+          MenuManager.setLayout(option.dataset.layout);
+        }
+      };
+      // The site configuration may arrive after the shell
+      el._menuLayoutConfig = () => MenuManager.applyLayout();
+      el.addEventListener('click', el._menuLayoutClick);
+      EventManager.on('theme:api-loaded', el._menuLayoutConfig);
+      MenuManager.applyLayout();
+    },
+
+    destroyed() {
+      const el = this.element;
+      el.removeEventListener('click', el._menuLayoutClick);
+      EventManager.off('theme:api-loaded', el._menuLayoutConfig);
+      if (!Array.from(document.querySelectorAll('[data-component="menu-layout"]')).some(other => other !== el)) {
+        MenuManager.applyLayout(null);
+      }
+    }
+  });
+}
 
 // Attach the api:loaded listener now, not only from init(). ApiComponent
 // auto-fetches as soon as its own script block runs (autoload: true), which

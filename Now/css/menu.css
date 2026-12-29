@@ -316,6 +316,10 @@ body:not(.mobile-menu) .topmenu-toggle {
     visibility: visible;
     transform: translateY(0) scale(1);
   }
+  /* A link of the flyout was clicked: MenuManager.dismissHovered() */
+  .topmenu li.menu-dismissed > ul {
+    display: none;
+  }
 }
 @media (max-width: 768px) {
   .sidemenu-panel {
@@ -365,5 +369,137 @@ body:not(.mobile-menu) .topmenu-toggle {
   .topmenu ul ul {
     padding-left: var(--space-3);
     color: inherit;
+  }
+}
+/* Menu layouts of the app shell (js/components/topbar.js): the person or the site chooses the side menu, the
+   side menu as an icon rail, or a menu bar under the topbar. MenuManager.applyLayout() puts the class on body.
+   A phone always has the side menu as a drawer. */
+.topbar-menu,
+.topbar-logo {
+  display: none;
+}
+.sidemenu-close .topbar .menu-toggle {
+  color: inherit;
+}
+/* The profile menu is at the right edge of the page */
+.topbar .user-profile > ul {
+  left: auto;
+  right: 0;
+}
+@media (max-width: 768px) {
+  .menu-layout-options {
+    display: none !important;
+  }
+}
+@media (min-width: 769px) {
+  body.menu-layout-top {
+    --topbar-row: 60px;
+    --topbar-menu-height: 44px;
+    --topbar-height: calc(var(--topbar-row) + var(--topbar-menu-height));
+  }
+  body.menu-layout-top .sidemenu-panel,
+  body.menu-layout-top .topbar .sidemenu-toggle {
+    display: none;
+  }
+  body.menu-layout-top .main-content {
+    margin-left: 0;
+  }
+  body.menu-layout-top .topbar {
+    left: 0;
+  }
+  body.menu-layout-top .topbar > div {
+    display: grid;
+    grid-template: var(--topbar-row) var(--topbar-menu-height) / minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 0;
+  }
+  body.menu-layout-top .topbar-left {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: .75rem;
+    align-items: center;
+    padding-left: 1.5rem;
+  }
+  body.menu-layout-top .topbar-logo {
+    display: block;
+    grid-row: 1 / span 2;
+    width: 40px;
+    height: 40px;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: inherit;
+  }
+  body.menu-layout-top .topbar-left h1 {
+    grid-column: 2;
+    align-self: end;
+    font-size: 1.125rem;
+    line-height: 1.35;
+  }
+  body.menu-layout-top .topbar-left p {
+    grid-column: 2;
+    align-self: start;
+    margin: 0;
+    font-size: .8125rem;
+    line-height: 1.35;
+  }
+  body.menu-layout-top .topbar-right {
+    padding-right: 1.5rem;
+  }
+  body.menu-layout-top .topbar .avatar {
+    width: 36px;
+    height: 36px;
+  }
+  body.menu-layout-top .topbar-menu {
+    display: block;
+    grid-column: 1 / -1;
+    min-width: 0;
+    background: var(--sidebar-color-background, var(--color-surface));
+    color: var(--sidebar-color-text, var(--color-text));
+    border-bottom: 1px solid var(--color-border);
+    --topmenu-justify: flex-start;
+    --topmenu-gap: 2px;
+    --topmenu-radius: 0;
+  }
+  .topbar-menu > ul {
+    height: calc(var(--topbar-menu-height) - 1px);
+    margin: 0;
+    padding: 0 .75rem;
+  }
+  .topbar-menu > ul > li {
+    flex: 0 0 auto;
+  }
+  .topbar-menu > ul > li > a,
+  .topbar-menu > ul > li > button {
+    height: 100%;
+    padding: 0 .75rem;
+    white-space: nowrap;
+  }
+  .topbar-menu a.active,
+  .topbar-menu > ul > li:has(a.active) > button {
+    background: var(--topmenu-select-bg);
+    color: var(--topmenu-select-text);
+  }
+  /* A long submenu takes two columns instead of running off the screen */
+  .topbar-menu > ul > li:not(.menu-more) > ul:has(> li:nth-child(11)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(200px, auto));
+  }
+  .topbar-menu > ul > li.menu-dismissed > ul:has(> li:nth-child(11)) {
+    display: none;
+  }
+  .topbar-menu .menu-more {
+    margin-left: auto;
+  }
+  .topbar-menu .menu-more > ul {
+    left: auto;
+    right: 0;
+  }
+  .topbar-menu .menu-more ul ul {
+    left: auto;
+    right: 100%;
+  }
+  .topbar-menu .menu-more ul li > button:after {
+    transform: rotate(90deg);
   }
 }
